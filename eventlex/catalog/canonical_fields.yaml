@@ -1,0 +1,35 @@
+# Canonical field vocabulary.
+#
+# A field binding maps one of these roles onto a raw path in a telemetry asset, and a consuming
+# application declares which roles a query needs. Keep the list small and stable: every consumer
+# and every adapter speaks it.
+#
+# Override or extend at runtime by pointing EVENTLEX_CATALOG_DIR at a directory containing a
+# file of the same name; its `fields` entries are merged over these defaults key by key.
+version: 1
+
+fields:
+  actor_user:      { description: "Login name or principal of the actor", identity: true }
+  actor_user_id:   { description: "Stable identifier of the actor in its identity provider", identity: true }
+  actor_email:     { description: "Email address of the actor", identity: true }
+  actor_display:   { description: "Human display name of the actor", identity: true }
+  src_ip:          { description: "Source network address of the action" }
+  dst_ip:          { description: "Destination network address" }
+  actor_ip:        { description: "Network address attributed to the actor when distinct from src_ip" }
+  host:            { description: "Host or device identifier the event was recorded on" }
+  hostname:        { description: "Resolvable hostname of the host" }
+  user_agent:      { description: "Client user-agent string" }
+  geo_country:     { description: "Country attributed to the source address" }
+  geo_city:        { description: "City attributed to the source address" }
+  status:          { description: "Outcome of the action (success, failure, denied, ...)" }
+  status_reason:   { description: "Reason or detail attached to the outcome" }
+  target:          { description: "The user, account or object the action was performed on" }
+  resource:        { description: "Resource acted upon (bucket, role, repository, endpoint, ...)" }
+  activity:        { description: "Vendor activity or operation name" }
+  session_id:      { description: "Session or token identifier tying events together" }
+  process_name:    { description: "Process or executable name" }
+  process_pid:     { description: "Process identifier" }
+  file_path:       { description: "File or object path" }
+  tenant_id:       { description: "Tenant, organisation or account the event belongs to in a multi-tenant application" }
+  client_name:     { description: "Client application (OAuth client, app name) through which the actor acted" }
+  connection:      { description: "Identity connection, directory or federation source used" }

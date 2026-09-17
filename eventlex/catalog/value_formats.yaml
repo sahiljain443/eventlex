@@ -1,0 +1,34 @@
+# Value formats a field binding may declare. The consumer-side advisory check compares literals in
+# generated queries against these, so two sources that carry the same concept in different shapes
+# (ISO country code vs. full country name) are told apart before a query is written.
+#
+# Override or extend via EVENTLEX_CATALOG_DIR (merged key by key over these defaults).
+version: 1
+
+formats:
+  iso3166_alpha2: { description: "Two-letter country code",
+                    aliases: [iso-3166-alpha2, iso3166-alpha2, iso_3166_alpha2, country_code, iso3166, alpha2] }
+  country_name:   { description: "Country name written out",
+                    aliases: [full_name, country, "country name", country_full_name] }
+  ip_address:     { description: "IPv4 or IPv6 address", aliases: [ip, ipv4, ipv6, "ipv4/ipv6"] }
+  hostname:       { description: "Host name or FQDN", aliases: [host, fqdn] }
+  email:          { description: "Email address", aliases: [mail, e-mail] }
+  url_path:       { description: "URL or URL path", aliases: [url, path, uri] }
+  uuid:           { description: "UUID / GUID", aliases: [guid] }
+  epoch_seconds:  { description: "Seconds since the Unix epoch", aliases: [epoch, unix_time] }
+  iso8601:        { description: "ISO 8601 / RFC 3339 timestamp", aliases: [timestamp, datetime, rfc3339] }
+  enum:           { description: "Small fixed set of values" }
+  free_text:      { description: "Unconstrained text" }
+
+# Ordered substring heuristics applied when neither an exact name nor an alias matches.
+heuristics:
+  - { contains: ip,        format: ip_address }
+  - { contains: host,      format: hostname }
+  - { contains: url,       format: url_path }
+  - { contains: path,      format: url_path }
+  - { contains: mail,      format: email }
+  - { contains: uuid,      format: uuid }
+  - { contains: guid,      format: uuid }
+  - { contains: epoch,     format: epoch_seconds }
+  - { contains: "8601",    format: iso8601 }
+  - { contains: timestamp, format: iso8601 }

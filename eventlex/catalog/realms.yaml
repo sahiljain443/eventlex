@@ -1,0 +1,27 @@
+# Identity realms — trusted configuration, never inferred by discovery.
+#
+# A realm says whose identity an event is about. It decides which downstream behaviours a consumer
+# may correlate (customer-facing activity for external identities, enterprise resources for
+# internal ones) without overloading one "user" concept. Assets are assigned a realm by an
+# administrator.
+#
+# Override or extend via EVENTLEX_CATALOG_DIR (merged key by key over these defaults).
+version: 1
+
+realms:
+  external:
+    description: >-
+      Identities of people outside the organisation — customers, partners, end users of the
+      product — managed in a customer identity provider.
+    sensitivity_notes: >-
+      Personal data of customers. Cross-realm correlation with internal identities requires an
+      authoritative link and an explicit request; it is never inferred.
+    aliases: [customer, customers, end_user, end_users]
+  internal:
+    description: >-
+      Identities of the organisation's own workforce — employees, contractors, service accounts —
+      managed in a workforce identity provider.
+    sensitivity_notes: >-
+      Workforce monitoring context. Realm separation keeps customer-facing behaviour from being
+      applied to employees and vice versa.
+    aliases: [workforce, employee, employees, staff, corporate]

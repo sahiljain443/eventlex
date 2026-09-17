@@ -59,8 +59,8 @@ async def get_pool() -> asyncpg.Pool:
     if _pool is not None and _pool_loop is not current_loop:
         try:
             _pool.terminate()
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as e:  # noqa: BLE001 — a dead pool is what we are replacing
+            log.debug("stale pool terminate failed", extra={"error": f"{type(e).__name__}: {e}"})
         _pool = None
         _pool_loop = None
     if _pool is None:

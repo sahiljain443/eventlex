@@ -59,6 +59,14 @@ target-version = "py312"
 select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S"]
 ignore = ["E501", "S101"]
 
+[tool.ruff.lint.per-file-ignores]
+# Table names are interpolated only after _check_table() validates them against a fixed allowlist.
+"eventlex/core/lifecycle.py" = ["S608"]
+# Interpolates only validated table names and integer interval constants.
+"eventlex/measurements.py" = ["S608"]
+"migrations/**" = ["S608"]
+"tests/**" = ["S105", "S106", "S108"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
