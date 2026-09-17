@@ -1,0 +1,5 @@
+# Matches that are acceptable (extended regex, one per line). Applied after the denylist.
+111111111111
+123456789012
+000000000000
+999999999999

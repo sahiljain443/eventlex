@@ -1,0 +1,12 @@
+eventlex
+Copyright (c) 2026 eventlex contributors
+
+Licensed under the MIT License; see LICENSE.
+
+The MIT License does not include an express patent grant. Contributors and
+downstream users should read the LICENSE text as the complete statement of
+rights granted.
+
+Third-party notices: eventlex depends on separately licensed open-source
+packages declared in pyproject.toml and ui/package.json; each is governed by
+its own license. No third-party source code is vendored into this repository.

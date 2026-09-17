@@ -1,0 +1,9 @@
+# Generic patterns every contribution must avoid (extended regex, case-insensitive,
+# one per line). Organisation-specific names belong in a PRIVATE list passed via the
+# SCRUB_DENYLIST environment variable and kept outside the repository.
+# 12-digit cloud account ids (documentation placeholders are allowlisted below)
+\b[0-9]{12}\b
+# internal hostnames
+\.internal\b
+\.corp\b
+\.local\b

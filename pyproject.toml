@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eventlex"
+version = "0.1.0.dev0"
+description = "A continuously verified ontology of what your security telemetry means and where it lives."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+authors = [{ name = "eventlex contributors" }]
+keywords = ["security", "ontology", "telemetry", "siem", "detection-engineering", "llm", "data-mapping"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: System :: Logging",
+]
+dependencies = [
+  "asyncpg>=0.30",
+  "pydantic>=2.10",
+  "pyyaml>=6.0",
+  "httpx>=0.28",
+]
+
+[project.optional-dependencies]
+bedrock = ["boto3>=1.36"]
+anthropic = ["anthropic>=0.40"]
+api = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "PyJWT[crypto]>=2.10"]
+migrations = ["alembic>=1.14", "sqlalchemy>=2.0", "psycopg[binary]>=3.2"]
+dev = [
+  "eventlex[api,migrations,bedrock,anthropic]",
+  "pytest>=8.3",
+  "pytest-asyncio>=0.25",
+  "ruff>=0.9",
+]
+
+[project.scripts]
+eventlex = "eventlex.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/sahiljain443/eventlex"
+Documentation = "https://github.com/sahiljain443/eventlex/tree/main/docs"
+Issues = "https://github.com/sahiljain443/eventlex/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["eventlex"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S"]
+ignore = ["E501", "S101"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
