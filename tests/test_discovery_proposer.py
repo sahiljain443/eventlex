@@ -93,11 +93,11 @@ def test_a_broken_provider_degrades_to_zero_proposals_not_a_crash():
     assert out == {"event_bindings": [], "field_bindings": [], "new_class_suggestions": [], "notes": ""}
 
 
-def test_defaults_to_provider_from_env_when_none_given():
+def test_defaults_to_shared_provider_when_none_given():
     sentinel = NullProvider(
         responses=[{"event_bindings": [], "field_bindings": [], "new_class_suggestions": [], "notes": "ok"}]
     )
-    with patch("eventlex.discovery.proposer.provider_from_env", return_value=sentinel):
+    with patch("eventlex.discovery.proposer.get_provider", return_value=sentinel):
         out = _propose(None)
     assert out["notes"] == "ok"
     assert sentinel.calls
