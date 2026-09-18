@@ -1,0 +1,157 @@
+asset_id: splunk:idp_auth0
+event_candidates:
+- discriminator_field: data.type
+  discriminator_value: s
+  class_key: authentication.logon_success
+  confidence: 0.95
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+- discriminator_field: data.type
+  discriminator_value: f
+  class_key: authentication.logon_failure
+  confidence: 0.95
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+- discriminator_field: data.type
+  discriminator_value: fp
+  class_key: authentication.logon_failure
+  confidence: 0.9
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+  caveat: Wrong-password variant of a failed login.
+- discriminator_field: data.type
+  discriminator_value: fu
+  class_key: authentication.logon_failure
+  confidence: 0.9
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+  caveat: Invalid email/username variant of a failed login.
+- discriminator_field: data.type
+  discriminator_value: seacft
+  class_key: authentication.token_grant
+  confidence: 0.8
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+  caveat: A successful OAuth authorization-code-for-token exchange, not an interactive login — the browser-facing
+    login already happened earlier in the flow.
+- discriminator_field: data.type
+  discriminator_value: sapi
+  class_key: application.api_operation
+  confidence: 0.85
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+  caveat: A successful call to Auth0's own Management API, not an end-user authentication event.
+- discriminator_field: data.type
+  discriminator_value: fapi
+  class_key: application.api_operation
+  confidence: 0.65
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+  caveat: A FAILED call to Auth0's Management API, recorded under the same operation class as a success
+    — this mapping names the operation, not its outcome.
+- discriminator_field: data.type
+  discriminator_value: slo
+  class_key: authentication.session_end
+  confidence: 0.9
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+- discriminator_field: data.type
+  discriminator_value: scp
+  class_key: account_change.password_change
+  confidence: 0.9
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+- discriminator_field: data.type
+  discriminator_value: fcp
+  class_key: account_change.password_change
+  confidence: 0.6
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+  caveat: A FAILED password-change attempt — the mapping names the attempted action; check the log entry's
+    own code for outcome, not this class.
+- discriminator_field: data.type
+  discriminator_value: gd_auth_succeed
+  class_key: authentication.mfa_challenge
+  confidence: 0.9
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+- discriminator_field: data.type
+  discriminator_value: gd_auth_failed
+  class_key: authentication.mfa_challenge
+  confidence: 0.7
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+  caveat: A FAILED Guardian MFA challenge — the class names the challenge, not its outcome; check the
+    log entry's own code for pass/fail.
+- discriminator_field: data.type
+  discriminator_value: gd_enrollment_complete
+  class_key: authentication.mfa_enrollment
+  confidence: 0.9
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+- discriminator_field: data.type
+  discriminator_value: limit_wc
+  class_key: account_change.account_lock
+  confidence: 0.65
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+  caveat: Auth0's own brute-force protection blocking the account after repeated failed logins — an automatic
+    security lockout, not an administrator or self-service lock/unlock action.
+- discriminator_field: data.type
+  discriminator_value: pwd_leak
+  class_key: authentication.credential_leak
+  confidence: 0.9
+  source_key: auth0_log_event_codes
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+field_candidates:
+- canonical_field: activity
+  source_path: data.type
+  confidence: 0.8
+  source_key: auth0_log_data_object
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+- canonical_field: actor_user
+  source_path: data.user_name
+  confidence: 0.85
+  source_key: auth0_log_data_object
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+- canonical_field: actor_user_id
+  source_path: data.user_id
+  confidence: 0.85
+  source_key: auth0_log_data_object
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+- canonical_field: src_ip
+  source_path: data.ip
+  value_format: ip_address
+  confidence: 0.9
+  source_key: auth0_log_data_object
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+- canonical_field: user_agent
+  source_path: data.user_agent
+  confidence: 0.85
+  source_key: auth0_log_data_object
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+- canonical_field: client_name
+  source_path: data.client_name
+  confidence: 0.8
+  source_key: auth0_log_data_object
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+- canonical_field: connection
+  source_path: data.connection
+  confidence: 0.8
+  source_key: auth0_log_data_object
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+- canonical_field: session_id
+  source_path: data.details.session_id
+  confidence: 0.55
+  source_key: auth0_log_data_object
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+  caveat: The details object's shape varies by event type and is not fully published; this path is only
+    confirmed present on some event types (e.g. a successful login) — treat its absence elsewhere as unknown,
+    not as evidence the session has no id.
+gaps:
+- summary: Auth0 publishes the log entry's top-level fields and its event type codes, but the nested `details`
+    object's shape is connector- and event-specific and is not published as a single schema — any data.details.*
+    path should be treated as documented per event type, not universal, until confirmed against a real
+    log sample.
+  source_key: auth0_log_data_object
+  citation: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes

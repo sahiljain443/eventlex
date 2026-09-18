@@ -1,0 +1,46 @@
+version: 1
+sources:
+- source_key: okta_system_log
+  kind: url
+  locator: https://developer.okta.com/docs/reference/api/system-log/
+  title: Okta System Log API reference
+  purpose: 'Documents the Okta System Log event stream: the LogEvent object schema (actor, client, outcome,
+    target, authenticationContext) and how to page through it. The companion event-types page enumerates
+    the eventType values this corpus cites.'
+  status: active
+  fetched_at: '2025-01-15'
+- source_key: okta_event_types
+  kind: url
+  locator: https://developer.okta.com/docs/reference/api/event-types/
+  title: Okta System Log event types catalog
+  purpose: The searchable catalog of every eventType value Okta's System Log can emit, with a short description
+    of what each one records. This corpus cites a small, high-value subset of it.
+  status: active
+  fetched_at: '2025-01-15'
+- source_key: auth0_log_event_codes
+  kind: url
+  locator: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+  title: Auth0 log event type codes reference
+  purpose: 'The Auth0 tenant log reference: every short "type" code a log entry can carry (s, f, fp, sapi,
+    ...) with what each one means. This corpus cites the codes relevant to authentication, MFA and credential-risk
+    hunting.'
+  status: active
+  fetched_at: '2025-01-15'
+- source_key: auth0_log_data_object
+  kind: url
+  locator: https://auth0.com/docs/api/management/v2/logs/get-logs
+  title: Auth0 tenant log entry fields
+  purpose: The fields Auth0 attaches to a tenant log entry alongside its type code (ip, user_name, user_id,
+    user_agent, client_name, connection, and a per-event-type details object). Same reference page as
+    the event-code catalog; cited separately here because it grounds field paths rather than event codes.
+  status: active
+  fetched_at: '2025-01-15'
+- source_key: aws_cloudtrail_record_contents
+  kind: url
+  locator: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+  title: AWS CloudTrail event record reference
+  purpose: Documents every top-level and userIdentity field a CloudTrail management-event record can carry
+    (eventName, eventSource, sourceIPAddress, userAgent, awsRegion, recipientAccountId, errorCode) and
+    the userIdentity shapes for IAM users, roles and assumed-role sessions.
+  status: active
+  fetched_at: '2025-01-15'

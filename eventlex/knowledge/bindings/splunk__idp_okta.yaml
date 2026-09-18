@@ -1,0 +1,194 @@
+# Okta System Log — vendor-documented event types and field paths.
+#
+# Paths are written as dotted raw JSON paths against the LogEvent object, the
+# shape Okta's System Log API returns and the shape a Splunk forwarder for it
+# typically preserves. `target[]` is Okta's own array-of-objects notation for
+# the event's target list.
+asset_id: splunk:idp_okta
+
+event_candidates:
+  - discriminator_field: eventType
+    discriminator_value: user.session.start
+    class_key: authentication.session_start
+    confidence: 0.95
+    source_key: okta_event_types
+    citation: https://developer.okta.com/docs/reference/api/event-types/
+
+  - discriminator_field: eventType
+    discriminator_value: user.session.end
+    class_key: authentication.session_end
+    confidence: 0.95
+    source_key: okta_event_types
+    citation: https://developer.okta.com/docs/reference/api/event-types/
+
+  - discriminator_field: eventType
+    discriminator_value: user.authentication.auth_via_mfa
+    class_key: authentication.mfa_challenge
+    confidence: 0.9
+    source_key: okta_event_types
+    citation: https://developer.okta.com/docs/reference/api/event-types/
+
+  - discriminator_field: eventType
+    discriminator_value: user.mfa.factor.update
+    class_key: account_change.mfa_factor_change
+    confidence: 0.85
+    source_key: okta_event_types
+    citation: https://developer.okta.com/docs/reference/api/event-types/
+    caveat: >-
+      Covers any edit to an existing MFA factor, including re-enrolling one;
+      Okta does not split add vs. edit into separate event types here.
+
+  - discriminator_field: eventType
+    discriminator_value: user.mfa.factor.deactivate
+    class_key: authentication.mfa_unenrollment
+    confidence: 0.85
+    source_key: okta_event_types
+    citation: https://developer.okta.com/docs/reference/api/event-types/
+
+  - discriminator_field: eventType
+    discriminator_value: user.account.update_password
+    class_key: account_change.password_change
+    confidence: 0.95
+    source_key: okta_event_types
+    citation: https://developer.okta.com/docs/reference/api/event-types/
+
+  - discriminator_field: eventType
+    discriminator_value: user.account.lock
+    class_key: account_change.account_lock
+    confidence: 0.95
+    source_key: okta_event_types
+    citation: https://developer.okta.com/docs/reference/api/event-types/
+
+  - discriminator_field: eventType
+    discriminator_value: user.account.unlock
+    class_key: account_change.account_unlock
+    confidence: 0.95
+    source_key: okta_event_types
+    citation: https://developer.okta.com/docs/reference/api/event-types/
+
+  - discriminator_field: eventType
+    discriminator_value: user.account.privilege.grant
+    class_key: authorization.permission_change
+    confidence: 0.85
+    source_key: okta_event_types
+    citation: https://developer.okta.com/docs/reference/api/event-types/
+    caveat: >-
+      Records that some privilege was granted to the account; the event
+      itself does not enumerate which privilege, only that a grant happened.
+
+  - discriminator_field: eventType
+    discriminator_value: group.user_membership.add
+    class_key: authorization.access_grant
+    confidence: 0.85
+    source_key: okta_event_types
+    citation: https://developer.okta.com/docs/reference/api/event-types/
+    caveat: >-
+      Group membership grants whatever access that group confers downstream;
+      the event names the group added to, not the resulting permissions.
+
+  - discriminator_field: eventType
+    discriminator_value: app.oauth2.token.grant
+    class_key: authentication.token_grant
+    confidence: 0.9
+    source_key: okta_event_types
+    citation: https://developer.okta.com/docs/reference/api/event-types/
+
+  - discriminator_field: eventType
+    discriminator_value: policy.evaluate_sign_on
+    class_key: authentication.logon_success
+    confidence: 0.65
+    source_key: okta_event_types
+    citation: https://developer.okta.com/docs/reference/api/event-types/
+    caveat: >-
+      Fires for a sign-on policy EVALUATION, which covers both ALLOW and DENY
+      outcomes — check outcome.result before treating an occurrence as a
+      successful logon.
+
+  - discriminator_field: eventType
+    discriminator_value: system.api_token.create
+    class_key: account_change.credential_issued
+    confidence: 0.9
+    source_key: okta_event_types
+    citation: https://developer.okta.com/docs/reference/api/event-types/
+
+field_candidates:
+  - canonical_field: actor_user
+    source_path: actor.alternateId
+    confidence: 0.95
+    source_key: okta_system_log
+    citation: https://developer.okta.com/docs/reference/api/system-log/
+
+  - canonical_field: actor_user_id
+    source_path: actor.id
+    confidence: 0.9
+    source_key: okta_system_log
+    citation: https://developer.okta.com/docs/reference/api/system-log/
+
+  - canonical_field: actor_display
+    source_path: actor.displayName
+    confidence: 0.85
+    source_key: okta_system_log
+    citation: https://developer.okta.com/docs/reference/api/system-log/
+
+  - canonical_field: src_ip
+    source_path: client.ipAddress
+    value_format: ip_address
+    confidence: 0.9
+    source_key: okta_system_log
+    citation: https://developer.okta.com/docs/reference/api/system-log/
+
+  - canonical_field: user_agent
+    source_path: client.userAgent.rawUserAgent
+    confidence: 0.85
+    source_key: okta_system_log
+    citation: https://developer.okta.com/docs/reference/api/system-log/
+
+  - canonical_field: geo_country
+    source_path: client.geographicalContext.country
+    value_format: country_name
+    confidence: 0.8
+    source_key: okta_system_log
+    citation: https://developer.okta.com/docs/reference/api/system-log/
+    caveat: >-
+      Okta's System Log carries the country's full name here, not an ISO-3166
+      alpha-2 code.
+
+  - canonical_field: geo_city
+    source_path: client.geographicalContext.city
+    confidence: 0.8
+    source_key: okta_system_log
+    citation: https://developer.okta.com/docs/reference/api/system-log/
+
+  - canonical_field: session_id
+    source_path: authenticationContext.externalSessionId
+    confidence: 0.75
+    source_key: okta_system_log
+    citation: https://developer.okta.com/docs/reference/api/system-log/
+    caveat: >-
+      Only populated once a session exists; absent on pre-session events such
+      as a bare failed login.
+
+  - canonical_field: target
+    source_path: target[].alternateId
+    confidence: 0.7
+    source_key: okta_system_log
+    citation: https://developer.okta.com/docs/reference/api/system-log/
+    caveat: >-
+      target is an array; this names the first/primary target and is absent
+      on events with no target, such as a plain login.
+
+  - canonical_field: status
+    source_path: outcome.result
+    value_format: enum
+    confidence: 0.9
+    source_key: okta_system_log
+    citation: https://developer.okta.com/docs/reference/api/system-log/
+
+gaps:
+  - summary: >-
+      Okta's System Log reference documents target[] as a generic array of
+      typed objects (User, AppInstance, ...) but does not enumerate every
+      "type" value that can appear in it, so a consumer should not assume
+      target[0] is always the affected user — check target[].type first.
+    source_key: okta_system_log
+    citation: https://developer.okta.com/docs/reference/api/system-log/

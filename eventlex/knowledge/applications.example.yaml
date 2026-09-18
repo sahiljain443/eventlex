@@ -1,0 +1,67 @@
+# Example application inventory — copy this to `applications.yaml` in your
+# own EVENTLEX_KNOWLEDGE_DIR and replace the contents with your own catalog
+# export (Backstage, ServiceNow CMDB, a spreadsheet — anything that can be
+# rendered into this shape). It is entirely optional: the importer runs fine
+# without it, and nothing else in this corpus depends on it.
+#
+# Nothing here is probed against live data — an application record is
+# configuration, recorded as given. Contacts are a free-form object so any
+# chat / ticketing system fits.
+version: 1
+
+applications:
+  - app_id: payments-platform
+    name: Payments Platform
+    tier: "1"
+    exposure: internet_facing
+    category: financial
+    business_unit: payments
+    owner: payments-team@example.com
+    description: >-
+      Card and bank-transfer processing: authorization, settlement and payout
+      services, plus the customer-facing billing UI.
+    audiences: [customers]
+    data_sensitivity: [pci, pii]
+    compliance: [pci_dss, soc2]
+    lifecycle: active
+    services:
+      - service_id: payments-api
+        name: Payments API
+        repo_url: https://github.com/example-org/payments-api
+        owner: payments-team@example.com
+        contacts:
+          chat: "#payments-oncall"
+          tracker: PAY
+        source_patterns: ["payments-api-*"]
+
+      - service_id: payout-worker
+        name: Payout Worker
+        repo_url: https://github.com/example-org/payout-worker
+        owner: payments-team@example.com
+        contacts:
+          chat: "#payments-oncall"
+          tracker: PAY
+        source_patterns: ["payout-worker-*"]
+
+  - app_id: workforce-identity
+    name: Workforce Identity
+    tier: "1"
+    exposure: internal_only
+    category: identity
+    business_unit: security
+    owner: identity-team@example.com
+    description: >-
+      Single sign-on and directory services for employees and contractors.
+    audiences: [employees]
+    data_sensitivity: [pii]
+    compliance: [soc2]
+    lifecycle: active
+    services:
+      - service_id: sso-gateway
+        name: SSO Gateway
+        repo_url: https://github.com/example-org/sso-gateway
+        owner: identity-team@example.com
+        contacts:
+          chat: "#identity-oncall"
+          tracker: IDN
+        source_patterns: ["sso-gateway-*"]

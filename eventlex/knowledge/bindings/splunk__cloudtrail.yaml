@@ -1,0 +1,105 @@
+asset_id: splunk:cloudtrail
+event_candidates:
+- discriminator_field: eventName
+  discriminator_value: ConsoleLogin
+  class_key: cloud.console_login
+  confidence: 0.75
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+  caveat: Recorded for both successful and failed console sign-ins; check errorCode / responseElements.ConsoleLogin
+    for "Success" vs. "Failure" before treating an occurrence as a completed login.
+- discriminator_field: eventName
+  discriminator_value: AssumeRole
+  class_key: authentication.token_grant
+  confidence: 0.8
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+  caveat: AssumeRole issues temporary credentials (a token grant); it is not an interactive sign-in and
+    not a change to stored credentials.
+- discriminator_field: eventName
+  discriminator_value: GetSecretValue
+  class_key: cloud.data_access
+  confidence: 0.85
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+  caveat: Reads a secret's plaintext value — treat as sensitive data access.
+- discriminator_field: eventName
+  discriminator_value: CreateAccessKey
+  class_key: account_change.credential_issued
+  confidence: 0.9
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+- discriminator_field: eventName
+  discriminator_value: DeleteTrail
+  class_key: cloud.audit_tamper
+  confidence: 0.95
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+- discriminator_field: eventName
+  discriminator_value: StopLogging
+  class_key: cloud.audit_tamper
+  confidence: 0.95
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+- discriminator_field: eventName
+  discriminator_value: PutBucketPolicy
+  class_key: authorization.permission_change
+  confidence: 0.85
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+- discriminator_field: eventName
+  discriminator_value: CreateUser
+  class_key: account_change.user_lifecycle
+  confidence: 0.85
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+  caveat: Creation of an IAM principal; treat as an account lifecycle event rather than a permission grant.
+- discriminator_field: eventName
+  discriminator_value: AttachUserPolicy
+  class_key: authorization.permission_change
+  confidence: 0.9
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+field_candidates:
+- canonical_field: actor_user_id
+  source_path: userIdentity.arn
+  confidence: 0.85
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+- canonical_field: actor_user
+  source_path: userIdentity.userName
+  confidence: 0.75
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+  caveat: Only present for IAM-user principals; an assumed-role session carries its session name under
+    userIdentity.sessionContext instead, not here.
+- canonical_field: src_ip
+  source_path: sourceIPAddress
+  value_format: ip_address
+  confidence: 0.9
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+- canonical_field: user_agent
+  source_path: userAgent
+  confidence: 0.85
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+- canonical_field: tenant_id
+  source_path: recipientAccountId
+  confidence: 0.9
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+- canonical_field: status_reason
+  source_path: errorCode
+  confidence: 0.75
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+  caveat: Present only on a failed/denied call; a successful call omits the field entirely, so its absence
+    is only informative once you have checked for the field's presence, not its value.
+gaps:
+- summary: The management events bound here are captured by a standard trail by default, but object-level
+    data-plane operations (e.g. S3 GetObject, Lambda Invoke) are a separate CloudTrail data-event configuration
+    that is not enabled by default and is billed separately — do not assume cloud.data_access coverage
+    for data-plane calls without confirming a data-event trail exists for the relevant resource type.
+  source_key: aws_cloudtrail_record_contents
+  citation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
