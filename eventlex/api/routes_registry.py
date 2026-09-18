@@ -8,6 +8,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from eventlex import db
 from eventlex.api.auth import CurrentUser, require_role
 from eventlex.sources.base import registered
 from eventlex.sources.scopes import load_scopes
@@ -28,6 +29,19 @@ async def registry_scopes(
         )
     wanted = {source} if source else set(valid)
     scopes = [s for s in load_scopes() if s["source"] in wanted]
+    if not scopes:
+        # No scope files for these sources: answer from the registered assets instead, so source
+        # pickers work in deployments that rely on census + registration alone.
+        rows = await db.fetch(
+            """
+            SELECT asset_id, source, scope, selector, identity_realm, sensitivity,
+                   profile_notes->>'description' AS description
+              FROM ontology.telemetry_assets
+             WHERE source = ANY($1::text[]) AND registry_status <> 'disabled'
+            """,
+            sorted(wanted),
+        )
+        scopes = [dict(r) for r in rows]
     return [
         {
             "source": s["source"],
