@@ -44,7 +44,7 @@ Finally, run the sample consumer to see what an application gets:
 
 ```bash
 docker compose -f deploy/docker-compose.yml exec api \
-  python examples/sample_consumer/consumer.py "failed logins from a new country" postgres_json:idp_okta
+  python examples/sample_consumer/consumer.py "MFA factor changes from a new country" postgres_json:idp_okta
 ```
 
 ## Manual path

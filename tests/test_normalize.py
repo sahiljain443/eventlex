@@ -241,7 +241,7 @@ class TestPublishedBindingsLoader:
         calls: list = []
         monkeypatch.setitem(sys.modules, "eventlex.db", self._stub_db([], calls))
         assert asyncio.run(fb.bindings_for("splunk", "auth0")) == {}
-        assert calls and calls[0][1] == ("splunk:idp_auth0",)
+        assert calls and calls[0][1] == ("splunk:auth0",)
 
     def test_asset_id_helper(self):
-        assert fb.asset_id("splunk", "auth0") == "splunk:idp_auth0"
+        assert fb.asset_id("splunk", "auth0") == "splunk:auth0"

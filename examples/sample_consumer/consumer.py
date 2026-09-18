@@ -3,7 +3,7 @@ should. Run it against the demo database after ``eventlex bootstrap`` and a know
 few approvals have published some bindings:
 
     DATABASE_URL=postgresql://... EVENTLEX_SOURCES=postgres_json \\
-      python examples/sample_consumer/consumer.py "failed logins from a new country" postgres_json:idp_okta
+      python examples/sample_consumer/consumer.py "MFA factor changes from a new country" postgres_json:idp_okta
 
 It walks the four steps every consumer performs:
 

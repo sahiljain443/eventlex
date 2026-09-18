@@ -8,7 +8,7 @@ and shows whether re-verification has flagged drift on anything it used.
 ```bash
 export DATABASE_URL=postgresql://postgres@127.0.0.1:5432/eventlex
 export EVENTLEX_SOURCES=postgres_json
-python examples/sample_consumer/consumer.py "failed logins from a new country" postgres_json:idp_okta
+python examples/sample_consumer/consumer.py "MFA factor changes from a new country" postgres_json:idp_okta
 ```
 
 Replace `generate()` with your model call or rule compiler; keep the other four steps.
