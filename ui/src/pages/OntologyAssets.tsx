@@ -225,7 +225,7 @@ const LANES: { key: string; label: string; human: boolean; warn?: boolean }[] = 
    two buttons do, and the one question to ask. */
 const LANE_HINT: Record<string, string> = {
   mapping:
-    "Each row says: \"in this data source, this raw value (or field) means this concept.\" We saw it in real events. Approve makes the mapping official so hunt rules can use it; Reject closes it. Ask: does the raw value really mean what the category says?",
+    "Each row says: \"in this data source, this raw value (or field) means this concept.\" We saw it in real events. Approve makes the mapping official so consumers can rely on it; Reject closes it. Ask: does the raw value really mean what the category says?",
   concept:
     "Each row proposes a new category of event that our catalog does not have yet. Approve creates the category (the raw event types get attached to it on later scans); Reject drops the idea. Ask: is this a kind of event a hunter would ever search for, and is it not already covered? If two rows describe the same thing, approve one and reject the other.",
   conflict:
