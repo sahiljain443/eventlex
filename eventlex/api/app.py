@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -21,7 +21,7 @@ from eventlex.api import (
     routes_proposals,
     routes_registry,
 )
-from eventlex.api.auth import assert_safe_to_start
+from eventlex.api.auth import CurrentUser, assert_safe_to_start, get_current_user
 from eventlex.logging import get_logger
 
 log = get_logger(__name__)
@@ -79,6 +79,11 @@ def create_app() -> FastAPI:
     @app.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/me")
+    async def me(user: CurrentUser = Depends(get_current_user)) -> dict[str, str]:  # noqa: B008
+        """Who the API thinks you are and what you may do — the UI reads this once at start-up."""
+        return {"email": user.email, "role": user.role}
 
     for router in (
         routes_assets.router,

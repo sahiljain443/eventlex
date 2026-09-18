@@ -297,6 +297,9 @@ async def write_and_publish(
                 auto = binding_id is not None
                 lane = review_lane(p["proposal_type"], validation, auto)
                 status = status_for_lane(lane)
+                # The payload remembers where the fact came from, so an analyst's later approval
+                # publishes it under the same provenance instead of the discovery default.
+                payload = {**payload, "provenance": provenance, "origin": origin}
                 await conn.execute(
                     """
                     INSERT INTO ontology.change_proposals

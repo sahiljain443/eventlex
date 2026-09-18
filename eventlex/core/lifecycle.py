@@ -32,6 +32,7 @@ from eventlex.core.vocab import (
     CANONICAL_FIELDS,
     CONFLICTS_WITH_PUBLISHED,
     FLAG_PROPOSAL_TYPES,
+    PROVENANCES,
     RELEASE_SESSION_MINUTES,
     RESOLVABLE_STATUSES,
     VALUE_FORMATS,
@@ -341,6 +342,11 @@ async def resolve_proposals(proposal_ids: list[str], verdict: str, resolved_by: 
                     continue
 
                 ok = True
+                # An approved proposal keeps the provenance it was proposed under (a cited import
+                # stays imported_knowledge); anything else is the discovery default.
+                proposed_provenance = (
+                    payload.get("provenance") if payload.get("provenance") in PROVENANCES else "discovery_llm"
+                )
                 # Set when approve publishes a NEW binding: the proposal closes linked to it, so a
                 # later audit (or reject) knows exactly which row it created.
                 new_target: tuple[str, Any] | None = None
@@ -362,9 +368,9 @@ async def resolve_proposals(proposal_ids: list[str], verdict: str, resolved_by: 
                             discriminator_value=payload["discriminator_value"],
                             class_key=payload["class_key"],
                             confidence=payload.get("confidence"),
-                            provenance="discovery_llm",
+                            provenance=proposed_provenance,
                             evidence=payload.get("evidence") or {"origin": "analyst_approved_proposal"},
-                            proposed_by="discovery_llm",
+                            proposed_by=payload.get("origin") or "discovery_llm",
                             reviewed_by=resolved_by,
                         )
                         ok = bid is not None
@@ -381,9 +387,9 @@ async def resolve_proposals(proposal_ids: list[str], verdict: str, resolved_by: 
                             observed_type=payload.get("observed_type"),
                             coverage_ratio=payload.get("coverage_ratio"),
                             confidence=payload.get("confidence"),
-                            provenance="discovery_llm",
+                            provenance=proposed_provenance,
                             evidence=payload.get("evidence") or {"origin": "analyst_approved_proposal"},
-                            proposed_by="discovery_llm",
+                            proposed_by=payload.get("origin") or "discovery_llm",
                             reviewed_by=resolved_by,
                         )
                         ok = bid is not None

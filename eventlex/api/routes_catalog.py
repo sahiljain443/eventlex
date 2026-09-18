@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from eventlex import db
 from eventlex.api.auth import CurrentUser, require_role
-from eventlex.core import CANONICAL_FIELDS, IDENTITY_FIELDS
+from eventlex.core import CANONICAL_FIELDS, FIELD_CROSSWALKS, IDENTITY_FIELDS
 
 router = APIRouter(tags=["ontology"])
 
@@ -141,6 +141,10 @@ async def graph(user: CurrentUser = Depends(require_role("viewer"))) -> dict[str
         "gaps": [dict(r) for r in gaps],
         "canonical_fields": list(CANONICAL_FIELDS),
         "identity_fields": sorted(IDENTITY_FIELDS),
+        "field_crosswalk": {
+            field: "; ".join(f"{label} {name}" for label, name in sorted(labels.items()))
+            for field, labels in FIELD_CROSSWALKS.items()
+        },
     }
 
 

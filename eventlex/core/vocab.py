@@ -126,6 +126,7 @@ AUTO_PUBLISH_FIELD_COVERAGE_FLOOR = _float_env("EVENTLEX_AUTO_PUBLISH_COVERAGE_F
 CANONICAL_FIELDS: tuple[str, ...] = ()
 IDENTITY_FIELDS: frozenset[str] = frozenset()
 FIELD_DESCRIPTIONS: dict[str, str] = {}
+FIELD_CROSSWALKS: dict[str, dict[str, str]] = {}
 VALUE_FORMATS: tuple[str, ...] = ()
 VALUE_FORMAT_DESCRIPTIONS: dict[str, str] = {}
 _VALUE_FORMAT_ALIASES: dict[str, str] = {}
@@ -138,7 +139,7 @@ REALM_DESCRIPTIONS: dict[str, dict[str, str]] = {}
 def reload_catalogs() -> None:
     """(Re)load the catalog-driven vocabularies. Called at import; call again after changing
     ``EVENTLEX_CATALOG_DIR`` (tests, admin tooling)."""
-    global CANONICAL_FIELDS, IDENTITY_FIELDS, FIELD_DESCRIPTIONS
+    global CANONICAL_FIELDS, IDENTITY_FIELDS, FIELD_DESCRIPTIONS, FIELD_CROSSWALKS
     global VALUE_FORMATS, VALUE_FORMAT_DESCRIPTIONS, _VALUE_FORMAT_ALIASES, _VALUE_FORMAT_HEURISTICS
     global ASSET_REALMS, REALM_ALIASES, REALM_DESCRIPTIONS
 
@@ -148,6 +149,11 @@ def reload_catalogs() -> None:
     CANONICAL_FIELDS = tuple(fields.keys())
     IDENTITY_FIELDS = frozenset(k for k, v in fields.items() if isinstance(v, dict) and v.get("identity"))
     FIELD_DESCRIPTIONS = {k: str((v or {}).get("description", "")) for k, v in fields.items()}
+    FIELD_CROSSWALKS = {
+        k: {str(lbl): str(name) for lbl, name in ((v or {}).get("crosswalks") or {}).items()}
+        for k, v in fields.items()
+        if isinstance(v, dict) and v.get("crosswalks")
+    }
 
     vf = load_catalog("value_formats")
     formats = vf.get("formats") or {}

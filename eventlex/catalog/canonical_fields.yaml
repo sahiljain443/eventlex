@@ -6,6 +6,10 @@
 #
 # Override or extend at runtime by pointing EVENTLEX_CATALOG_DIR at a directory containing a
 # file of the same name; its `fields` entries are merged over these defaults key by key.
+#
+# A field may carry `crosswalks: { <Label>: <name> }` naming the column or attribute another
+# vocabulary (your data lake, your SIEM's data model) uses for the same role; it is rendered next
+# to the field wherever the ontology explains itself.
 version: 1
 
 fields:
