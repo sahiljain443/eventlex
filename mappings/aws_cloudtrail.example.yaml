@@ -1,0 +1,35 @@
+# Example mapping for an AWS CloudTrail management-events trail, in the format
+# eventlex.discovery.mapping_import reads from EVENTLEX_MAPPINGS_DIR. Copy this file, edit the
+# asset_id for your own scope naming, and extend activity_map with any eventName your hunts need —
+# CloudTrail covers hundreds of API calls; only a starter set is mapped here.
+#
+# Facts below (record field names, event names) are AWS CloudTrail vendor facts, not specific to
+# any one deployment:
+# https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+asset_id: splunk:aws_cloudtrail
+dispatch_key: eventName
+
+activity_map:
+  ConsoleLogin:      { class_key: cloud.console_login, confidence: 0.95 }
+  # A role assumption grants temporary credentials — modeled as a token grant rather than a
+  # console sign-in.
+  AssumeRole:        { class_key: authentication.token_grant, confidence: 0.85 }
+  CreateAccessKey:   { class_key: cloud.credential_change, confidence: 0.95 }
+  CreateUser:        { class_key: cloud.credential_change, confidence: 0.9 }
+  StopLogging:       { class_key: cloud.audit_tamper, confidence: 0.95 }
+  DeleteTrail:       { class_key: cloud.audit_tamper, confidence: 0.95 }
+  # A Secrets Manager read; the closest generic class today is cloud.data_access even though its
+  # canonical description leans towards object-storage reads at volume — worth an analyst look if
+  # your hunts need a sharper class.
+  GetSecretValue:    { class_key: cloud.data_access, confidence: 0.7 }
+
+field_mapping:
+  actor_user: { path: userIdentity.arn }
+  # Some CloudTrail events carry a non-IP value here (e.g. "config.amazonaws.com" for an AWS
+  # service principal); anything that does not parse as an address is dropped by IP normalization,
+  # not passed through as text.
+  src_ip:     { path: sourceIPAddress, value_format: ip_address }
+  activity:   { path: eventName }
+  host:       { path: eventSource }
+
+dedup_key_fields: [eventID]

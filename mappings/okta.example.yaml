@@ -1,0 +1,39 @@
+# Example mapping for a workforce identity provider's system log (Okta), in the format
+# eventlex.discovery.mapping_import reads from EVENTLEX_MAPPINGS_DIR. Copy this file, edit the
+# asset_id for your own scope naming, and adjust any path that differs in your tenant.
+#
+# Facts below (event type values, field paths) are Okta System Log vendor facts, not specific to
+# any one deployment: https://developer.okta.com/docs/reference/api/system-log/
+asset_id: splunk:okta
+dispatch_key: eventType
+
+activity_map:
+  user.session.start:                { class_key: authentication.session_start, confidence: 0.95 }
+  user.session.end:                  { class_key: authentication.session_end, confidence: 0.95 }
+  user.authentication.auth_via_mfa:  { class_key: authentication.mfa_challenge, confidence: 0.95 }
+  user.authentication.sso:           { class_key: authentication.logon_success, confidence: 0.95 }
+  user.account.lock:                 { class_key: account_change.account_lock, confidence: 0.95 }
+  user.account.unlock:                { class_key: account_change.account_unlock, confidence: 0.95 }
+  user.account.update_password:      { class_key: account_change.password_change, confidence: 0.95 }
+  user.mfa.factor.update:            { class_key: account_change.mfa_factor_change, confidence: 0.95 }
+  user.mfa.factor.deactivate:        { class_key: account_change.mfa_factor_change, confidence: 0.95 }
+  app.oauth2.as.token.grant:         { class_key: authentication.token_grant, confidence: 0.95 }
+  # One event type covers both ALLOW and DENY outcomes (outcome.result discriminates); imported at
+  # reduced confidence pending an analyst split by outcome.
+  policy.evaluate_sign_on:           { class_key: authentication.logon_success, confidence: 0.7 }
+
+field_mapping:
+  actor_user:    { path: actor.alternateId }
+  actor_display: { path: actor.displayName }
+  src_ip:        { path: client.ipAddress, value_format: ip_address }
+  user_agent:    { path: client.userAgent.rawUserAgent }
+  # Okta ships the full country name ("United States"); the country_name value_format tells a
+  # consumer this is not an ISO code.
+  geo_country:   { path: client.geographicalContext.country, value_format: country_name }
+  geo_city:      { path: client.geographicalContext.city }
+  status:        { path: outcome.result }
+  status_reason: { path: outcome.reason }
+  target:        { path: "target[].alternateId" }
+  activity:      { path: eventType }
+
+dedup_key_fields: [uuid]

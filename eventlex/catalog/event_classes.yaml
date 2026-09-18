@@ -1,0 +1,845 @@
+# Generic event-class catalog.
+#
+# WHAT A CLASS IS: a behaviour, named once, that many sources can express. "A password was
+# changed" is one class whether the raw event came from a workforce identity provider, a customer
+# identity provider, or a home-grown admin panel — the class is what a hunter reasons about; the
+# per-asset event/field bindings (ontology.event_bindings / ontology.field_bindings) are what tie a
+# raw discriminator value on ONE asset to it.
+#
+# EXTENDING THE CATALOG: point EVENTLEX_CATALOG_DIR at a directory holding an event_classes.yaml of
+# your own; eventlex.core.vocab.load_catalog merges catalogs key by key, and
+# eventlex.discovery.mapping_import.seed_classes() only ever inserts or updates seeded classes — it
+# never deletes one, so a deployment's own classes and a downgraded/removed default coexist safely
+# across upgrades. New classes beyond what ships here are otherwise always analyst-gated: a
+# discovery run may propose one, never create one outright.
+#
+# risk_tier is the HUNTING PRIORITY OF THE BEHAVIOUR ITSELF (critical/high/medium/low) — how much a
+# hunter should care when this class fires on an asset that matters, never a claim that a given
+# occurrence is actually malicious.
+#
+# canonical_fields is the per-class field template used for the concept-coverage gap report: a
+# bound asset missing a `required: true` field for a class it carries is a queryable, reportable
+# gap rather than a silent hole. Field names are eventlex's own vocabulary
+# (eventlex.core.vocab.CANONICAL_FIELDS).
+#
+# external_refs.citations are PUBLIC references only (OCSF schema pages, vendor documentation,
+# MITRE ATT&CK technique pages) — never an internal rule id, ticket, chat channel or person.
+# external_refs.crosswalks is an optional mapping onto another taxonomy's name for the same
+# behaviour (e.g. a SIEM vendor's own detection-rule category); empty until a deployment fills it
+# in for its own crosswalk.
+
+version: 1
+
+field_templates:
+  auth: &auth_fields
+    actor_user: { required: true }
+    src_ip: { required: false }
+    geo_country: { required: false }
+    user_agent: { required: false }
+    status: { required: false }
+  account: &account_fields
+    actor_user: { required: true }
+    src_ip: { required: false }
+    target: { required: false }
+    status: { required: false }
+  api: &api_fields
+    actor_user: { required: true }
+    src_ip: { required: false }
+    resource: { required: false }
+    status: { required: false }
+  financial: &financial_fields
+    actor_user: { required: true }
+    src_ip: { required: false }
+    tenant_id: { required: false }
+    geo_country: { required: false }
+    activity: { required: false }
+    status: { required: false }
+  data: &data_fields
+    actor_user: { required: true }
+    src_ip: { required: false }
+    target: { required: false }
+    resource: { required: false }
+    activity: { required: false }
+  infra: &infra_fields
+    actor_user: { required: true }
+    src_ip: { required: false }
+    resource: { required: false }
+    activity: { required: false }
+    status: { required: false }
+  endpoint: &endpoint_fields
+    actor_user: { required: false }
+    host: { required: true }
+    src_ip: { required: false }
+    process_name: { required: false }
+    file_path: { required: false }
+    activity: { required: false }
+
+classes:
+
+  # ── authentication ─────────────────────────────────────────────────────────
+  - class_key: authentication.logon_success
+    category: authentication
+    description: >-
+      A principal successfully authenticated to an identity provider.
+    risk_tier: low
+    ocsf_class_uid: 3002
+    ocsf_activity_id: 1
+    analyst_terms: ["successful login", "logon success", "sign-in", "user login"]
+    canonical_fields: *auth_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/authentication
+        - https://attack.mitre.org/techniques/T1078/
+      crosswalks: {}
+
+  - class_key: authentication.logon_failure
+    category: authentication
+    description: >-
+      A failed authentication attempt — bad credentials, unknown principal, or a policy deny.
+    risk_tier: medium
+    ocsf_class_uid: 3002
+    ocsf_activity_id: 1
+    analyst_terms: ["failed login", "login failure", "bad password", "brute force", "credential stuffing"]
+    canonical_fields: *auth_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/authentication
+        - https://attack.mitre.org/techniques/T1110/
+      crosswalks: {}
+
+  - class_key: authentication.mfa_challenge
+    category: authentication
+    description: >-
+      A multi-factor authentication challenge was answered, success or failure carried in status.
+    risk_tier: low
+    ocsf_class_uid: 3002
+    ocsf_activity_id: 1
+    analyst_terms: ["MFA challenge", "MFA prompt", "second factor", "MFA authentication"]
+    canonical_fields: *auth_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/authentication
+        - https://developer.okta.com/docs/reference/api/system-log/
+      crosswalks: {}
+
+  - class_key: authentication.session_start
+    category: authentication
+    description: >-
+      An authenticated session was established.
+    risk_tier: low
+    ocsf_class_uid: 3002
+    ocsf_activity_id: 1
+    analyst_terms: ["session start", "session created", "new session"]
+    canonical_fields: *auth_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/authentication
+      crosswalks: {}
+
+  - class_key: authentication.session_end
+    category: authentication
+    description: >-
+      An authenticated session ended, by logout or by expiry.
+    risk_tier: low
+    ocsf_class_uid: 3002
+    ocsf_activity_id: 2
+    analyst_terms: ["session end", "logout", "sign-out"]
+    canonical_fields: *auth_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/authentication
+      crosswalks: {}
+
+  - class_key: authentication.token_grant
+    category: authentication
+    description: >-
+      An access or refresh token was granted or exchanged — an OAuth2 grant or a refresh-token
+      rotation.
+    risk_tier: medium
+    ocsf_class_uid: 3002
+    ocsf_activity_id: 3
+    analyst_terms: ["token grant", "oauth token", "refresh token", "token exchange"]
+    canonical_fields: *auth_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/authentication
+        - https://auth0.com/docs/secure/tokens
+      crosswalks: {}
+
+  - class_key: authentication.credential_leak
+    category: authentication
+    description: >-
+      The identity provider matched a submitted credential against a known breach corpus
+      (leaked-password detection) on login, reset, or signup.
+    risk_tier: high
+    ocsf_class_uid: 3002
+    analyst_terms: ["breached credentials", "leaked password", "credential leak", "pwned password", "password in breach corpus"]
+    canonical_fields: *auth_fields
+    external_refs:
+      citations:
+        - https://auth0.com/docs/secure/attack-protection/breached-password-detection
+        - https://attack.mitre.org/techniques/T1589/001/
+      crosswalks: {}
+
+  - class_key: authentication.mfa_enrollment
+    category: authentication
+    description: >-
+      A multi-factor authenticator was enrolled on an account — a completed or failed enrollment
+      of a new factor.
+    risk_tier: medium
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 3
+    analyst_terms: ["MFA enrollment", "factor enrolled", "new authenticator"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://developer.okta.com/docs/guides/configure-multifactor-authentication/main/
+        - https://attack.mitre.org/techniques/T1556/006/
+      crosswalks: {}
+
+  - class_key: authentication.mfa_unenrollment
+    category: authentication
+    description: >-
+      A multi-factor authenticator was removed, deactivated, or bypassed — a classic
+      attacker-persistence move after a successful takeover.
+    risk_tier: high
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 3
+    analyst_terms: ["MFA unenroll", "MFA removed", "factor deactivated", "MFA disabled", "MFA teardown", "MFA bypass"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1556/006/
+        - https://developer.okta.com/docs/reference/api/system-log/
+      crosswalks: {}
+
+  - class_key: authentication.mfa_rate_limit
+    category: authentication
+    description: >-
+      The identity provider rate-limited repeated MFA or OTP attempts — an OTP brute-force or
+      push-fatigue signal, distinct from any single failure.
+    risk_tier: high
+    ocsf_class_uid: 3002
+    analyst_terms: ["OTP brute force", "OTP rate limit", "MFA fatigue", "push bombing", "too many MFA attempts"]
+    canonical_fields: *auth_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1621/
+      crosswalks: {}
+
+  - class_key: authentication.mfa_recovery
+    category: authentication
+    description: >-
+      An MFA recovery or backup code was used to authenticate, bypassing the enrolled factor.
+    risk_tier: high
+    ocsf_class_uid: 3001
+    analyst_terms: ["recovery code", "MFA recovery", "backup code used", "bypass code"]
+    canonical_fields: *auth_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1556/006/
+      crosswalks: {}
+
+  - class_key: authentication.risk_assessment
+    category: authentication
+    description: >-
+      The identity provider's own risk verdict attached to an authentication — new device,
+      impossible travel, an untrusted network address, or a phone-number risk assessment. A native
+      verdict from the identity provider, not a downstream-derived judgment.
+    risk_tier: medium
+    ocsf_class_uid: 3002
+    analyst_terms: ["risk assessment", "new device", "impossible travel verdict", "untrusted IP", "adaptive authentication"]
+    canonical_fields: *auth_fields
+    external_refs:
+      citations:
+        - https://auth0.com/docs/secure/attack-protection
+        - https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins
+      crosswalks: {}
+
+  - class_key: authentication.token_reuse
+    category: authentication
+    description: >-
+      An OAuth or refresh token was replayed or reused after rotation — session theft rather than
+      credential theft.
+    risk_tier: high
+    ocsf_class_uid: 3002
+    analyst_terms: ["token reuse", "token replay", "refresh token reuse", "session token theft", "stolen token"]
+    canonical_fields: *auth_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1528/
+        - https://developer.okta.com/docs/reference/api/system-log/
+      crosswalks: {}
+
+  - class_key: authentication.delegated_auth
+    category: authentication
+    description: >-
+      An authentication completed through inbound delegated authentication, or a support /
+      impersonation path, rather than the principal's own credential.
+    risk_tier: medium
+    ocsf_class_uid: 3002
+    analyst_terms: ["delegated auth", "login as", "impersonation", "support login", "act on behalf of"]
+    canonical_fields: *auth_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1550/
+      crosswalks: {}
+
+  # ── account_change ────────────────────────────────────────────────────────
+  - class_key: account_change.password_change
+    category: account_change
+    description: >-
+      A principal's password was changed or reset.
+    risk_tier: medium
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 6
+    analyst_terms: ["password change", "password reset", "credential change"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/account_change
+        - https://attack.mitre.org/techniques/T1098/
+      crosswalks: {}
+
+  - class_key: account_change.mfa_factor_change
+    category: account_change
+    description: >-
+      An MFA factor was enrolled, updated, or deactivated on an account.
+    risk_tier: high
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 3
+    analyst_terms: ["MFA reset", "factor reset", "MFA factor change", "authentication factor update"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1556/006/
+      crosswalks: {}
+
+  - class_key: account_change.account_lock
+    category: account_change
+    description: >-
+      An account was locked — by policy, an administrator, or a failed-attempt threshold.
+    risk_tier: low
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 5
+    analyst_terms: ["account lock", "account lockout", "locked out"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/account_change
+      crosswalks: {}
+
+  - class_key: account_change.account_unlock
+    category: account_change
+    description: >-
+      A locked account was unlocked.
+    risk_tier: medium
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 4
+    analyst_terms: ["account unlock", "unlocked"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/account_change
+      crosswalks: {}
+
+  - class_key: account_change.email_change
+    category: account_change
+    description: >-
+      The email address on an account was changed — often the single highest-signal account-change
+      event, because it redirects every future notification and password reset.
+    risk_tier: high
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 3
+    analyst_terms: ["email change", "email changed", "address change", "contact change"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1098/
+      crosswalks: {}
+
+  - class_key: account_change.phone_change
+    category: account_change
+    description: >-
+      A phone number was added, linked, unverified, or removed on an account — the SIM-swap and
+      SMS-MFA-redirection surface.
+    risk_tier: high
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 3
+    analyst_terms: ["phone change", "phone unverify", "SIM swap", "phone removed", "SMS number linked", "phone verify"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1098/
+      crosswalks: {}
+
+  - class_key: account_change.account_unblock
+    category: account_change
+    description: >-
+      A blocked or suspended account was unblocked, reactivated, or unarchived, restoring access.
+    risk_tier: medium
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 4
+    analyst_terms: ["user unblocked", "account reactivated", "unarchived", "unsuspended", "account restored"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/account_change
+      crosswalks: {}
+
+  - class_key: account_change.user_lifecycle
+    category: account_change
+    description: >-
+      An identity was created, deactivated, deprovisioned, or had its username changed —
+      joiner/mover/leaver events, including the deprovisioned-then-login case.
+    risk_tier: medium
+    ocsf_class_uid: 3001
+    analyst_terms: ["user created", "user deactivated", "deprovisioned", "offboarded", "username change", "lifecycle"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://developer.okta.com/docs/reference/api/users/#lifecycle-operations
+        - https://attack.mitre.org/techniques/T1531/
+      crosswalks: {}
+
+  - class_key: account_change.user_invite
+    category: account_change
+    description: >-
+      A user was invited to, or activated on, a tenant account — the way an attacker adds their own
+      principal after a takeover.
+    risk_tier: medium
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 1
+    analyst_terms: ["user invite", "invite user", "new user added", "account activation", "user onboarding"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1136/
+      crosswalks: {}
+
+  - class_key: account_change.identity_verification
+    category: account_change
+    description: >-
+      An identity-verification (KYC) check completed, failed, or was rejected for a principal.
+    risk_tier: medium
+    analyst_terms: ["identity verification", "KYC", "ID check", "verification rejected"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/account_change
+      crosswalks: {}
+
+  - class_key: account_change.profile_change
+    category: account_change
+    description: >-
+      A profile field other than credentials was changed on an account — name, contact details,
+      notification preferences. Often a precursor to a later, more consequential account change.
+    risk_tier: high
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 3
+    analyst_terms: ["profile change", "basic info change", "contact details changed", "preferences changed", "account details updated"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/account_change
+      crosswalks: {}
+
+  - class_key: account_change.credential_issued
+    category: account_change
+    description: >-
+      A long-lived authentication credential was issued to a principal — a PKI client certificate
+      or equivalent — which can outlive a password reset.
+    risk_tier: medium
+    ocsf_class_uid: 3001
+    analyst_terms: ["certificate issued", "PKI cert", "client certificate", "credential issued", "persistence credential"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1649/
+      crosswalks: {}
+
+  # ── authorization ─────────────────────────────────────────────────────────
+  - class_key: authorization.permission_change
+    category: authorization
+    description: >-
+      A principal's permissions, roles, group memberships, or entitlements were changed —
+      including an entitlement that gates a sensitive capability such as money movement.
+    risk_tier: high
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 3
+    analyst_terms: ["permission change", "role granted", "privilege escalation", "group membership", "entitlement change"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1098/003/
+      crosswalks: {}
+
+  - class_key: authorization.access_grant
+    category: authorization
+    description: >-
+      Backend, partner, cross-tenant, or internal-support access was granted to a principal — the
+      blast-radius-widening action.
+    risk_tier: high
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 3
+    analyst_terms: ["backend access", "grant access", "partner access", "cross-tenant access", "support access"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1098/
+      crosswalks: {}
+
+  - class_key: authorization.privileged_user_change
+    category: authorization
+    description: >-
+      An internal (employee or workforce) user record was created or modified from a
+      customer-facing admin surface — an insider or post-takeover privilege path.
+    risk_tier: high
+    ocsf_class_uid: 3001
+    analyst_terms: ["internal user change", "employee account change", "admin user modified", "workforce identity change"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1078/004/
+      crosswalks: {}
+
+  - class_key: authorization.admin_console_access
+    category: authorization
+    description: >-
+      A principal opened an administrative console or admin application — the surface where
+      privileged change happens.
+    risk_tier: high
+    ocsf_class_uid: 3002
+    analyst_terms: ["admin console", "admin app access", "administrator portal", "privileged console"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://developer.okta.com/docs/reference/api/system-log/
+      crosswalks: {}
+
+  - class_key: authorization.access_denied
+    category: authorization
+    description: >-
+      An access attempt was refused by policy — an unauthorized application or resource request,
+      useful in volume as a reconnaissance signal.
+    risk_tier: medium
+    ocsf_class_uid: 3002
+    analyst_terms: ["access denied", "unauthorized access attempt", "permission denied", "policy deny", "forbidden"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://developer.okta.com/docs/reference/api/system-log/
+      crosswalks: {}
+
+  # ── application ──────────────────────────────────────────────────────────
+  - class_key: application.api_operation
+    category: application
+    description: >-
+      A management or tenant API operation performed against the identity provider or application
+      itself.
+    risk_tier: medium
+    ocsf_class_uid: 6003
+    analyst_terms: ["management API call", "tenant API operation", "admin API"]
+    canonical_fields: *api_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/api_activity
+      crosswalks: {}
+
+  - class_key: application.config_change
+    category: application
+    description: >-
+      An application or tenant configuration was changed or published — including publishing
+      configuration to managed devices and deleting configuration entities.
+    risk_tier: medium
+    ocsf_class_uid: 6003
+    analyst_terms: ["config change", "apply config", "publish config", "settings change", "entity deleted"]
+    canonical_fields: *infra_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/api_activity
+      crosswalks: {}
+
+  - class_key: application.tenant_security_change
+    category: application
+    description: >-
+      A security-relevant setting on the identity tenant itself was changed, or the management API
+      was read at scale.
+    risk_tier: high
+    ocsf_class_uid: 6003
+    analyst_terms: ["tenant update", "tenant settings", "management API", "IdP config change"]
+    canonical_fields: *infra_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1484/
+        - https://developer.okta.com/docs/reference/api/org/
+      crosswalks: {}
+
+  # ── cloud ────────────────────────────────────────────────────────────────
+  - class_key: cloud.console_login
+    category: cloud
+    description: >-
+      An interactive sign-in to a cloud provider console, including root-account use.
+    risk_tier: high
+    ocsf_class_uid: 3002
+    analyst_terms: ["console login", "cloud console sign-in", "root login"]
+    canonical_fields: *infra_fields
+    external_refs:
+      citations:
+        - https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html
+        - https://attack.mitre.org/techniques/T1078/004/
+      crosswalks: {}
+
+  - class_key: cloud.credential_change
+    category: cloud
+    description: >-
+      A cloud credential, IAM principal, policy, or trust relationship was created or modified.
+    risk_tier: high
+    ocsf_class_uid: 3001
+    analyst_terms: ["access key created", "IAM change", "policy attached", "assume role policy", "cloud privilege escalation"]
+    canonical_fields: *infra_fields
+    external_refs:
+      citations:
+        - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html
+        - https://attack.mitre.org/techniques/T1098/001/
+      crosswalks: {}
+
+  - class_key: cloud.audit_tamper
+    category: cloud
+    description: >-
+      Audit logging was stopped, deleted, or reconfigured — anti-forensics.
+    risk_tier: critical
+    ocsf_class_uid: 6003
+    analyst_terms: ["logging disabled", "trail deleted", "audit tamper", "anti-forensics", "log deletion"]
+    canonical_fields: *infra_fields
+    external_refs:
+      citations:
+        - https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html
+        - https://attack.mitre.org/techniques/T1562/008/
+      crosswalks: {}
+
+  - class_key: cloud.data_access
+    category: cloud
+    description: >-
+      Cloud-hosted data was read at volume — an object-storage or managed-secret data access.
+    risk_tier: medium
+    ocsf_class_uid: 6003
+    analyst_terms: ["object storage access", "bucket read", "mass object access", "secret retrieved"]
+    canonical_fields: *data_fields
+    external_refs:
+      citations:
+        - https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging.html
+        - https://attack.mitre.org/techniques/T1530/
+      crosswalks: {}
+
+  # ── source_code ───────────────────────────────────────────────────────────
+  - class_key: source_code.repo_exposure
+    category: source_code
+    description: >-
+      Source-code exposure — a private repository made public, a secret-scanning alert dismissed,
+      or branch protection overridden.
+    risk_tier: critical
+    ocsf_class_uid: 6003
+    analyst_terms: ["repo made public", "repo visibility", "secret scanning", "branch protection override", "code exposure"]
+    canonical_fields: *infra_fields
+    external_refs:
+      citations:
+        - https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility
+        - https://attack.mitre.org/techniques/T1567/
+      crosswalks: {}
+
+  - class_key: source_code.credential_create
+    category: source_code
+    description: >-
+      A long-lived code-platform credential was created — a personal access token or an OAuth
+      authorization.
+    risk_tier: medium
+    ocsf_class_uid: 3001
+    analyst_terms: ["PAT created", "personal access token", "OAuth authorization", "token created"]
+    canonical_fields: *infra_fields
+    external_refs:
+      citations:
+        - https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens
+        - https://attack.mitre.org/techniques/T1098/001/
+      crosswalks: {}
+
+  # ── network ───────────────────────────────────────────────────────────────
+  - class_key: network.vpn_session
+    category: network
+    description: >-
+      A corporate VPN session was established or terminated.
+    risk_tier: medium
+    ocsf_class_uid: 4001
+    analyst_terms: ["VPN login", "VPN session", "remote access", "VPN connection"]
+    canonical_fields: *infra_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1133/
+        - https://docs.splunk.com/Documentation/CIM
+      crosswalks: {}
+
+  - class_key: network.threat_intel_match
+    category: network
+    description: >-
+      An observable in the event matched a threat-intelligence indicator.
+    risk_tier: high
+    ocsf_class_uid: 4001
+    analyst_terms: ["threat intel", "IOC match", "known bad IP", "blocklist", "Tor exit node", "malicious infrastructure"]
+    canonical_fields: *auth_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/detection_finding
+        - https://attack.mitre.org/techniques/T1090/
+      crosswalks: {}
+
+  # ── endpoint ──────────────────────────────────────────────────────────────
+  - class_key: endpoint.threat_detection
+    category: endpoint
+    description: >-
+      An endpoint or mobile-threat-defence product raised a detection on a device — malware,
+      exploit, suspicious process, or tampering.
+    risk_tier: high
+    ocsf_class_uid: 2004
+    analyst_terms: ["EDR detection", "malware detected", "endpoint alert", "mobile threat detection"]
+    canonical_fields: *endpoint_fields
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/detection_finding
+        - https://attack.mitre.org/matrices/enterprise/
+      crosswalks: {}
+
+  - class_key: endpoint.privilege_elevation
+    category: endpoint
+    description: >-
+      An endpoint privilege-management product elevated, blocked, or denied a privileged action or
+      script execution on a workstation.
+    risk_tier: medium
+    ocsf_class_uid: 2004
+    analyst_terms: ["privilege elevation", "admin rights", "script execution blocked", "elevation request denied"]
+    canonical_fields: *endpoint_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1548/
+      crosswalks: {}
+
+  # ── device ────────────────────────────────────────────────────────────────
+  - class_key: device.fingerprint_signal
+    category: device
+    description: >-
+      A device-intelligence verdict attached to a session — VPN, proxy, Tor, bot, tampering,
+      incognito, or IP/device velocity.
+    risk_tier: medium
+    analyst_terms: ["device fingerprint", "bot detection", "VPN detected", "proxy", "Tor", "tampering", "device velocity"]
+    canonical_fields:
+      actor_user: { required: false }
+      src_ip: { required: false }
+      session_id: { required: false }
+      geo_country: { required: false }
+    external_refs:
+      citations:
+        - https://schema.ocsf.io/1.1.0/classes/device
+        - https://attack.mitre.org/techniques/T1090/
+      crosswalks: {}
+
+  - class_key: device.enrollment
+    category: device
+    description: >-
+      A device was enrolled, activated, or bound to a user in the identity provider — an
+      attacker-persistence path that survives credential rotation.
+    risk_tier: medium
+    ocsf_class_uid: 3001
+    analyst_terms: ["device enrolled", "device registered", "new device added", "device binding", "device trust"]
+    canonical_fields: *account_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1098/005/
+        - https://developer.okta.com/docs/reference/api/system-log/
+      crosswalks: {}
+
+  # ── data_access ───────────────────────────────────────────────────────────
+  - class_key: data_access.pii_view
+    category: data_access
+    description: >-
+      Sensitive personal data was viewed or exported for an individual — a national id number, a
+      bank-account number, a customer profile, or an employee record.
+    risk_tier: high
+    ocsf_class_uid: 6003
+    analyst_terms: ["PII access", "SSN viewed", "bank account number viewed", "customer profile lookup", "employee search", "sensitive data viewed"]
+    canonical_fields: *data_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1213/
+      crosswalks: {}
+
+  - class_key: data_access.bulk_export
+    category: data_access
+    description: >-
+      A bulk or cross-tenant data export — mailing lists, customer search exports, pay stubs,
+      vendor records, bulk order retrieval, or repository archives.
+    risk_tier: high
+    ocsf_class_uid: 6003
+    ocsf_activity_id: 5
+    analyst_terms: ["bulk export", "mass download", "data exfiltration", "export report", "bulk retrieval"]
+    canonical_fields: *data_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1567/
+      crosswalks: {}
+
+  - class_key: data_access.card_data_view
+    category: data_access
+    description: >-
+      Card data was read or revealed — a stored-value card lookup, a mag-stripe read, or a
+      PAN/debit-card-number disclosure.
+    risk_tier: critical
+    ocsf_class_uid: 6003
+    analyst_terms: ["card data", "PAN reveal", "view debit card number", "mag stripe read", "card enumeration"]
+    canonical_fields: *data_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1213/
+      crosswalks: {}
+
+  # ── financial (domain extension — a worked example for a payments/fintech deployment) ──────────
+  - class_key: financial.payout_destination_change
+    category: financial
+    description: >-
+      The destination account or instrument for an outbound payout was added or changed — the
+      single most consequential customer-facing action in a payments product, because it redirects
+      where money lands.
+    risk_tier: critical
+    ocsf_class_uid: 3001
+    ocsf_activity_id: 3
+    analyst_terms: ["payout destination change", "bank account change", "deposit account change"]
+    canonical_fields: *financial_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1657/
+      crosswalks: {}
+
+  - class_key: financial.payment_refund
+    category: financial
+    description: >-
+      A payment was refunded or voided by an operator — a cash-out path that does not require a
+      destination change.
+    risk_tier: high
+    ocsf_class_uid: 6003
+    analyst_terms: ["refund", "refund submit", "void payment", "payment reversed"]
+    canonical_fields: *financial_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1657/
+      crosswalks: {}
+
+  - class_key: financial.balance_adjustment
+    category: financial
+    description: >-
+      A stored-value, gift-card, or loyalty balance was adjusted, transferred, or blocked.
+    risk_tier: medium
+    ocsf_class_uid: 6003
+    analyst_terms: ["balance adjustment", "gift card adjustment", "loyalty points adjustment", "stored value transfer"]
+    canonical_fields: *financial_fields
+    external_refs:
+      citations:
+        - https://attack.mitre.org/techniques/T1657/
+      crosswalks: {}

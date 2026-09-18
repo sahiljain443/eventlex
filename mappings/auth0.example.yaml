@@ -1,0 +1,40 @@
+# Example mapping for a customer identity provider's log stream (Auth0), in the format
+# eventlex.discovery.mapping_import reads from EVENTLEX_MAPPINGS_DIR. Copy this file, edit the
+# asset_id for your own scope naming, and adjust any path that differs in your tenant.
+#
+# Facts below (log event type codes, field paths) are Auth0 vendor facts, not specific to any one
+# deployment: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
+asset_id: splunk:auth0
+dispatch_key: data.type
+
+activity_map:
+  s:               { class_key: authentication.logon_success, confidence: 0.95 }
+  f:               { class_key: authentication.logon_failure, confidence: 0.95 }
+  fu:              { class_key: authentication.logon_failure, confidence: 0.95 }
+  fp:              { class_key: authentication.logon_failure, confidence: 0.95 }
+  gd_auth_succeed: { class_key: authentication.mfa_challenge, confidence: 0.95 }
+  gd_auth_failed:  { class_key: authentication.mfa_challenge, confidence: 0.95 }
+  scp:             { class_key: account_change.password_change, confidence: 0.95 }
+  # Management API success/failure operation codes; kept at reduced confidence pending a live
+  # check of whether they matter for a given deployment's hunts.
+  sapi:            { class_key: application.api_operation, confidence: 0.7 }
+  fapi:            { class_key: application.api_operation, confidence: 0.7 }
+  # Documented as "Success Exchange (Rotating Refresh Token)" — a token exchange, imported at
+  # reduced confidence pending analyst confirmation.
+  sertft:          { class_key: authentication.token_grant, confidence: 0.7 }
+
+field_mapping:
+  actor_user:    { path: data.user_name }
+  actor_user_id: { path: data.user_id }
+  actor_email:   { path: data.user_name }
+  src_ip:        { path: data.ip, value_format: ip_address }
+  user_agent:    { path: data.user_agent }
+  activity:      { path: data.type }
+  client_name:   { path: data.client_name }
+  connection:    { path: data.connection }
+  hostname:      { path: data.hostname }
+  # Auth0 ships the ISO alpha-2 code ("US"); the iso3166_alpha2 value_format tells a consumer this
+  # is not a full country name (compare mappings/okta.example.yaml, which ships the full name).
+  geo_country:   { path: data.location_info.country_code, value_format: iso3166_alpha2 }
+
+dedup_key_fields: [log_id]
