@@ -3,3 +3,7 @@
 123456789012
 000000000000
 999999999999
+# Vite's standard ignore line for local env files
+\.gitignore:[0-9]+:\*\.local$
+# RFC 4122 example UUID used in documentation and tests
+426614174000
