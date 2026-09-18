@@ -1,0 +1,83 @@
+# Reference deployment / 10-minute demo. From the repository root:
+#   docker compose -f deploy/docker-compose.yml up --build
+# then open http://localhost:8088 and paste the API key printed below (default: demo-admin-key).
+#
+# Set EVENTLEX_LLM_PROVIDER=anthropic and ANTHROPIC_API_KEY to let the profiler propose mappings
+# with a model; with the default `null` provider the loop still measures, imports cited vendor
+# knowledge, validates it live, and re-verifies — nothing leaves your machine.
+name: eventlex
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile.api
+  environment: &app-env
+    DATABASE_URL: postgresql://eventlex:eventlex@db:5432/eventlex
+    EVENTLEX_SOURCES: postgres_json
+    EVENTLEX_PGJSON_DATABASE_URL: postgresql://eventlex:eventlex@db:5432/eventlex
+    EVENTLEX_LLM_PROVIDER: ${EVENTLEX_LLM_PROVIDER:-null}
+    EVENTLEX_LLM_MODEL: ${EVENTLEX_LLM_MODEL:-}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    EVENTLEX_AUTO_PUBLISH_POLICY: ${EVENTLEX_AUTO_PUBLISH_POLICY:-structural}
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: eventlex
+      POSTGRES_PASSWORD: eventlex
+      POSTGRES_DB: eventlex
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventlex"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    <<: *app
+    command: ["sh", "-c", "eventlex db upgrade && eventlex bootstrap && eventlex demo load --rows 3000"]
+    restart: "no"
+
+  api:
+    <<: *app
+    environment:
+      <<: *app-env
+      EVENTLEX_AUTH_MODE: apikey
+      EVENTLEX_API_BIND: 0.0.0.0
+      EVENTLEX_API_KEYS: ${EVENTLEX_API_KEY:-demo-admin-key}:admin:admin@example.com
+      EVENTLEX_TRUST_PROXY: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  scheduler:
+    <<: *app
+    command: ["/app/deploy/scheduler/run.sh"]
+    volumes:
+      - ./scheduler:/app/deploy/scheduler:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  ui:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.ui
+      args:
+        VITE_API_BASE: ""
+        VITE_AUTH_MODE: apikey
+    ports:
+      - "8088:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

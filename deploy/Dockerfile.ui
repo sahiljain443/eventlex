@@ -1,0 +1,15 @@
+# eventlex review UI, served by nginx with the API proxied under the same origin.
+FROM node:22-alpine AS build
+WORKDIR /ui
+COPY ui/package*.json ./
+RUN npm ci
+COPY ui/ ./
+ARG VITE_API_BASE=
+ARG VITE_AUTH_MODE=apikey
+ENV VITE_API_BASE=$VITE_API_BASE VITE_AUTH_MODE=$VITE_AUTH_MODE
+RUN npm run build
+
+FROM nginx:1.27-alpine
+COPY deploy/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /ui/dist /usr/share/nginx/html
+EXPOSE 80

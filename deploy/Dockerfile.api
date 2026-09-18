@@ -1,0 +1,14 @@
+# eventlex API + CLI image. Build from the repository root:
+#   docker build -f deploy/Dockerfile.api -t eventlex-api .
+FROM python:3.12-slim AS base
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+COPY pyproject.toml README.md LICENSE NOTICE ./
+COPY eventlex ./eventlex
+COPY migrations ./migrations
+COPY scopes ./scopes
+RUN pip install --upgrade pip && pip install '.[api,migrations,anthropic,bedrock]'
+RUN useradd --create-home --uid 10001 eventlex
+USER eventlex
+EXPOSE 8080
+CMD ["eventlex", "api", "serve", "--host", "0.0.0.0", "--port", "8080"]
