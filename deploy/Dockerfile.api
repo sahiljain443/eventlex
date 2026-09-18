@@ -7,6 +7,8 @@ COPY pyproject.toml README.md LICENSE NOTICE ./
 COPY eventlex ./eventlex
 COPY migrations ./migrations
 COPY scopes ./scopes
+COPY examples ./examples
+COPY deploy/scheduler ./deploy/scheduler
 RUN pip install --upgrade pip && pip install '.[api,migrations,anthropic,bedrock]'
 RUN useradd --create-home --uid 10001 eventlex
 USER eventlex

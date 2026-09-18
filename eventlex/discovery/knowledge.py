@@ -778,6 +778,40 @@ async def record_gaps(conn: Any, asset_id: str, gaps: list[dict[str, Any]]) -> i
 # ── action ───────────────────────────────────────────────────────────────────
 
 
+async def _rehome_missing_assets(corpus: dict[str, Any], alias: dict[str, str]) -> None:
+    """A corpus file names the asset its facts were written for (``splunk:idp_okta``). When that
+    asset does not exist but exactly one registered asset has the same scope under another source
+    (``postgres_json:idp_okta``), the facts are applied there — the vendor's log reaching you through
+    a different store. Ambiguity (several candidates) is left alone and logged."""
+    wanted = sorted({str(d.get("asset_id") or "") for d in corpus.get("bindings") or []})
+    if not wanted:
+        return
+    try:
+        rows = await fetch(
+            "SELECT asset_id, scope FROM ontology.telemetry_assets WHERE registry_status <> 'disabled'"
+        )
+    except Exception as e:  # noqa: BLE001 — a lookup failure leaves the corpus as written
+        log.warning("asset re-home lookup failed", extra={"error": f"{type(e).__name__}: {e}"})
+        return
+    present = {r["asset_id"] for r in rows}
+    by_scope: dict[str, list[str]] = {}
+    for r in rows:
+        by_scope.setdefault(r["scope"], []).append(r["asset_id"])
+    for doc in corpus.get("bindings") or []:
+        aid = str(doc.get("asset_id") or "")
+        if aid in present or aid in alias.values():
+            continue
+        candidates = by_scope.get(aid.partition(":")[2], [])
+        if len(candidates) == 1:
+            log.info("corpus asset re-homed", extra={"corpus_asset": aid, "asset_id": candidates[0]})
+            doc["asset_id"] = candidates[0]
+        elif candidates:
+            log.warning(
+                "corpus asset ambiguous; left as written",
+                extra={"corpus_asset": aid, "candidates": candidates},
+            )
+
+
 async def run(event: dict[str, Any]) -> dict[str, Any]:
     """Action ``knowledge_import``.
 
@@ -801,13 +835,14 @@ async def run(event: dict[str, Any]) -> dict[str, Any]:
     corpus = load_corpus()
     alias = {str(k): str(v) for k, v in (event.get("asset_alias") or {}).items()}
     override = str(event.get("source_override") or "").strip()
-    if alias or override:
-        for doc in corpus.get("bindings") or []:
-            aid = str(doc.get("asset_id") or "")
-            if aid in alias:
-                doc["asset_id"] = alias[aid]
-            elif override and ":" in aid:
-                doc["asset_id"] = f"{override}:{aid.partition(':')[2]}"
+    for doc in corpus.get("bindings") or []:
+        aid = str(doc.get("asset_id") or "")
+        if aid in alias:
+            doc["asset_id"] = alias[aid]
+        elif override and ":" in aid:
+            doc["asset_id"] = f"{override}:{aid.partition(':')[2]}"
+    if not override:
+        await _rehome_missing_assets(corpus, alias)
     bundles = derive_candidates(corpus)
     only = set(event.get("asset_ids") or [])
     if only:

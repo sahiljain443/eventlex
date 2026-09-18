@@ -66,6 +66,11 @@ healthy for high-risk behaviours), or `null` (not probed / inconclusive). Only `
 auto-publish under any policy. `{"refresh": true}` supersedes the importer's own open proposals for
 the targeted assets and rebuilds them after you edit the corpus.
 
+A corpus file names the asset its facts were written for (`splunk:idp_okta`). If that asset does
+not exist but exactly one registered asset carries the same scope under another source, the importer
+applies the facts there (the demo's `postgres_json:idp_okta`); pass `asset_alias` or
+`source_override` in the event to control this explicitly.
+
 The shipped corpus covers Okta System Log, Auth0 log event codes and AWS CloudTrail event names with
 public citations. Add your own files for your applications — an internal wiki page or a parser
 repository is a fine source of record; cite it.

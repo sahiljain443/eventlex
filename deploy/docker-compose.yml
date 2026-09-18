@@ -61,8 +61,6 @@ services:
   scheduler:
     <<: *app
     command: ["/app/deploy/scheduler/run.sh"]
-    volumes:
-      - ./scheduler:/app/deploy/scheduler:ro
     depends_on:
       migrate:
         condition: service_completed_successfully

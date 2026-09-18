@@ -33,7 +33,8 @@
 | `EVENTLEX_API_CORS_ORIGINS` | allowed browser origins (empty = none) |
 | `EVENTLEX_TRUST_PROXY` | honour `X-Forwarded-For` for audit client addresses |
 | `EVENTLEX_RESOLVER_DISAMBIGUATION` / `_VALIDATION` / `_SOURCE_SELECTION` | resolver facets (default on) |
-| `EVENTLEX_*_MAX_*`, `EVENTLEX_PROFILE_CONCURRENCY` | caps (chapter 6) |
+| `EVENTLEX_CENSUS_MAX_NEW_ASSETS_PER_RUN`, `EVENTLEX_PROFILE_MAX_ASSETS_PER_RUN`, `EVENTLEX_PROFILE_PRIORITY_PER_RUN`, `EVENTLEX_PROFILE_REPROFILE_AFTER_DAYS`, `EVENTLEX_PROFILE_CONCURRENCY`, `EVENTLEX_REVERIFY_MAX_ASSETS` | caps (chapter 6) |
+| `EVENTLEX_NORMALIZER_BINDINGS_ENABLED` | let `eventlex.normalize` prefer published bindings over mapping files |
 | `LOG_LEVEL` | logger level |
 
 ## Auth modes
