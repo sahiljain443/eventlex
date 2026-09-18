@@ -294,8 +294,14 @@ async def test_collect_samples_against_real_postgres_json_adapter(pg_dsn):
     """Read-only: proves the adapter contract end to end against real rows, without touching
     ontology.* (no register/upsert/publish here — those paths are covered by the FakeAdapter
     tests above with a scripted database)."""
+    from eventlex import db
+    from eventlex.demo import load_demo_data
     from eventlex.sources.postgres_json import PostgresJsonAdapter
 
+    # The demo generator owns demo.events (create/truncate/fill), so the test brings its own rows
+    # instead of assuming a previous `eventlex demo load`.
+    await load_demo_data(rows=300, days=2)
+    await db.close_pool()
     adapter = PostgresJsonAdapter(pg_dsn, table="demo.events")
     asset = Asset(
         asset_id="postgres_json:idp_okta",
