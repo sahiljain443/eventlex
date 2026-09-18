@@ -1,0 +1,154 @@
+"""``eventlex`` command-line interface.
+
+    eventlex db upgrade [--sql]            apply migrations (DATABASE_URL)
+    eventlex db current | downgrade REV
+    eventlex bootstrap                     seed realms + class catalog, sync scope registry, import mappings
+    eventlex discovery <action> [--json]   census | profile | reverify | feedback | knowledge_import | ...
+    eventlex proposals resolve --verdict approve|reject|keep|retire --by EMAIL ID [ID ...]
+    eventlex repairs <action> [--json]     retier_open_proposals | inspect_proposals | reopen_hollow_approvals
+    eventlex api serve [--host] [--port]   run the REST API (pip install eventlex[api])
+    eventlex demo load [--rows N]          synthetic events for the Postgres JSON adapter
+
+Every discovery/repairs action accepts ``--json '{...}'`` as its event payload.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import sys
+from pathlib import Path
+
+MIGRATIONS_INI = Path(__file__).resolve().parent.parent / "migrations" / "alembic.ini"
+
+
+def _alembic(*args: str) -> int:
+    try:
+        from alembic.config import main as alembic_main
+    except ImportError:
+        print("alembic is not installed: pip install 'eventlex[migrations]'", file=sys.stderr)
+        return 2
+    ini = os.environ.get("EVENTLEX_ALEMBIC_INI", str(MIGRATIONS_INI))
+    alembic_main(argv=["-c", ini, *args])
+    return 0
+
+
+def _print(result: object) -> None:
+    from eventlex.discovery.runner import dumps
+
+    print(dumps(result, indent=2))
+
+
+def _run_action(name: str, payload: str | None) -> int:
+    from eventlex.discovery.runner import run_action
+    from eventlex.sources import configure_from_env
+
+    configure_from_env()
+    event = json.loads(payload) if payload else {}
+    _print(asyncio.run(run_action(name, event)))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="eventlex", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    db = sub.add_parser("db", help="schema migrations").add_subparsers(dest="db_cmd", required=True)
+    up = db.add_parser("upgrade")
+    up.add_argument("revision", nargs="?", default="head")
+    up.add_argument("--sql", action="store_true", help="print DDL instead of applying it")
+    down = db.add_parser("downgrade")
+    down.add_argument("revision")
+    db.add_parser("current")
+
+    sub.add_parser("bootstrap", help="seed realms and classes, sync the scope registry, import mappings")
+
+    disc = sub.add_parser("discovery", help="run a discovery action")
+    disc.add_argument(
+        "action",
+        choices=[
+            "census",
+            "profile",
+            "plan_profile",
+            "profile_asset",
+            "finish_run",
+            "reverify",
+            "feedback",
+            "knowledge_import",
+            "backfill_plain_language",
+            "sync_registry",
+        ],
+    )
+    disc.add_argument("--json", dest="payload", help="event payload as JSON")
+
+    prop = sub.add_parser("proposals", help="analyst verdicts").add_subparsers(dest="prop_cmd", required=True)
+    res = prop.add_parser("resolve")
+    res.add_argument("--verdict", required=True, choices=["approve", "reject", "keep", "retire"])
+    res.add_argument("--by", required=True, help="who is deciding (email)")
+    res.add_argument("ids", nargs="+")
+
+    rep = sub.add_parser("repairs", help="idempotent maintenance actions")
+    rep.add_argument(
+        "action",
+        choices=[
+            "backfill_auto_published_targets",
+            "retier_open_proposals",
+            "inspect_proposals",
+            "reopen_hollow_approvals",
+        ],
+    )
+    rep.add_argument("--json", dest="payload")
+
+    api = sub.add_parser("api", help="REST API").add_subparsers(dest="api_cmd", required=True)
+    serve = api.add_parser("serve")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8080)
+
+    demo = sub.add_parser("demo", help="synthetic data for the no-cloud demo").add_subparsers(
+        dest="demo_cmd", required=True
+    )
+    load = demo.add_parser("load")
+    load.add_argument("--rows", type=int, default=3000)
+
+    args = parser.parse_args(argv)
+
+    if args.cmd == "db":
+        if args.db_cmd == "upgrade":
+            return _alembic("upgrade", args.revision, *(["--sql"] if args.sql else []))
+        if args.db_cmd == "downgrade":
+            return _alembic("downgrade", args.revision)
+        return _alembic("current")
+    if args.cmd == "bootstrap":
+        return _run_action("bootstrap", None)
+    if args.cmd == "discovery":
+        return _run_action(args.action, args.payload)
+    if args.cmd == "proposals":
+        return _run_action(
+            "resolve_proposals",
+            json.dumps({"proposal_ids": args.ids, "verdict": args.verdict, "resolved_by": args.by}),
+        )
+    if args.cmd == "repairs":
+        return _run_action(args.action, args.payload)
+    if args.cmd == "api":
+        try:
+            import uvicorn
+        except ImportError:
+            print("uvicorn is not installed: pip install 'eventlex[api]'", file=sys.stderr)
+            return 2
+        uvicorn.run("eventlex.api.app:create_app", factory=True, host=args.host, port=args.port)
+        return 0
+    if args.cmd == "demo":
+        from eventlex.demo import load_demo_data
+
+        _print(asyncio.run(load_demo_data(rows=args.rows)))
+        return 0
+    parser.print_help()
+    return 1
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main())

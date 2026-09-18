@@ -239,3 +239,20 @@ def provider_from_env() -> LLMProvider:
 
         return NullProvider(sink=sink)
     raise LLMConfigError(f"unknown EVENTLEX_LLM_PROVIDER {kind!r}")
+
+
+_provider: LLMProvider | None = None
+
+
+def get_provider() -> LLMProvider:
+    """Process-wide provider built once from the environment (so one usage sink is shared)."""
+    global _provider
+    if _provider is None:
+        _provider = provider_from_env()
+    return _provider
+
+
+def set_provider(provider: LLMProvider | None) -> None:
+    """Install a specific provider (tests, embedding eventlex in another application)."""
+    global _provider
+    _provider = provider
