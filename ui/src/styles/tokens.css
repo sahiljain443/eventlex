@@ -1,0 +1,172 @@
+/* ============================================================================
+   EVENTLEX — design tokens
+   Dark by default; html[data-theme="light"] overrides for a light surface.
+   ========================================================================== */
+
+:root {
+  /* ---- Surfaces ---- */
+  --ink:        #14181e;
+  --bg:         #1a2027;
+  --bg-1:       #1e252d;
+  --bg-2:       #232b35;   /* card */
+  --bg-3:       #29323d;   /* raised */
+  --bg-hover:   #303b48;
+  --bg-input:   #171d24;
+
+  /* ---- Text ---- */
+  --fg:        #dfe8f2;
+  --fg-soft:   #aebccb;
+  --muted:     #6b7d92;
+  --faint:     #44566b;
+
+  /* ---- Brand: "scope" cyan/azure — never used for a verdict ---- */
+  --scope:        #2ee6d6;
+  --scope-dim:    #1aa89c;
+  --scope-soft:   rgba(46, 230, 214, 0.12);
+  --scope-line:   rgba(46, 230, 214, 0.30);
+  --scope-glow:   rgba(46, 230, 214, 0.45);
+  --azure:        #4ea3ff;
+
+  /* ---- Verdict scale ---- */
+  --danger:      #ff4d57;
+  --danger-soft: rgba(255, 77, 87, 0.13);
+  --danger-line: rgba(255, 77, 87, 0.34);
+  --warn:        #ffae3b;
+  --warn-soft:   rgba(255, 174, 59, 0.13);
+  --warn-line:   rgba(255, 174, 59, 0.32);
+  --success:     #2fd49a;
+  --success-soft:rgba(47, 212, 154, 0.13);
+  --success-line:rgba(47, 212, 154, 0.30);
+  --info:        var(--azure);
+  --info-soft:   rgba(78, 163, 255, 0.13);
+  --info-line:   rgba(78, 163, 255, 0.32);
+
+  --accent:        var(--scope);
+  --accent-soft:   var(--scope-soft);
+  --accent-strong: var(--scope-dim);
+
+  /* ---- Lines ---- */
+  --border:        #32404f;
+  --border-soft:   #2a3542;
+  --border-strong: #44566c;
+
+  /* ---- Data-viz categorical slots. Fixed order, never cycled. --viz-7 is
+     reserved for the ontology page. ---- */
+  --viz-1: #3987e5;
+  --viz-2: #d95926;
+  --viz-3: #199e70;
+  --viz-4: #c98500;
+  --viz-5: #d55181;
+  --viz-6: #8a63d2;
+  --viz-7: #2fb6c4;   /* ontology */
+  --viz-8: #b06ad9;
+  --viz-9: #8a9c1f;
+
+  /* ---- Radii + shadow ---- */
+  --r-sm: 3px;
+  --r-md: 4px;
+  --r-lg: 6px;
+  --r-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 6px 22px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.55);
+
+  --topbar-h: 56px;
+
+  /* ---- Type families ---- */
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.55;
+  background-color: var(--ink);
+  background-image: radial-gradient(var(--border-soft) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+a { color: var(--scope); text-decoration: none; transition: color 0.12s; }
+a:hover { color: #5cf2e6; }
+button { cursor: pointer; font-family: inherit; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #36506e; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+::selection { background: var(--scope-glow); color: var(--ink); }
+
+/* ---- light theme override ---- */
+html[data-theme="light"] {
+  --ink:        #eef1f5;
+  --bg:         #f4f6f8;
+  --bg-1:       #eef1f5;
+  --bg-2:       #ffffff;
+  --bg-3:       #f1f4f7;
+  --bg-hover:   #e7edf2;
+  --bg-input:   #ffffff;
+
+  --fg:      #10151b;
+  --fg-soft: #2e3a46;
+  --muted:   #5b6a7a;
+  --faint:   #8494a5;
+
+  --scope:      #0b7d74;
+  --scope-dim:  #0a6b63;
+  --scope-soft: rgba(11, 125, 116, 0.08);
+  --scope-line: rgba(11, 125, 116, 0.4);
+  --scope-glow: rgba(11, 125, 116, 0.22);
+  --azure:      #1259a6;
+
+  --viz-1: #2a78d6;
+  --viz-2: #eb6834;
+  --viz-3: #1baf7a;
+  --viz-4: #eda100;
+  --viz-5: #e87ba4;
+  --viz-6: #6f42c1;
+  --viz-7: #1a95a3;
+  --viz-8: #9b4fc4;
+  --viz-9: #6b7a17;
+
+  --danger:      #c22730;
+  --danger-soft: rgba(194, 39, 48, 0.08);
+  --danger-line: rgba(194, 39, 48, 0.45);
+  --warn:        #9a6200;
+  --warn-soft:   rgba(154, 98, 0, 0.09);
+  --warn-line:   rgba(154, 98, 0, 0.45);
+  --success:     #157a52;
+  --success-soft:rgba(21, 122, 82, 0.08);
+  --success-line:rgba(21, 122, 82, 0.4);
+
+  --border:        #c8d1da;
+  --border-soft:   #dde4ea;
+  --border-strong: #aab7c4;
+
+  --shadow-sm: 0 1px 2px rgba(16, 21, 27, 0.08);
+  --shadow-md: 0 6px 22px rgba(16, 21, 27, 0.10);
+  --shadow-lg: 0 18px 50px rgba(16, 21, 27, 0.14);
+
+  color-scheme: light;
+}
+
+html[data-theme="light"] body { background-image: radial-gradient(var(--border-soft) 1px, transparent 1px); }
+html[data-theme="light"] a:hover { color: #086b60; }
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: #93a5b7; background-clip: padding-box; }

@@ -1,0 +1,353 @@
+/* ============================================================================
+   ONTOLOGY — review docket + bounded catalog instruments
+   ----------------------------------------------------------------------------
+   The page is triage-first: the analyst-gated review docket sits on top with
+   its verdict actions always on-screen, and the big catalogs live inside
+   fixed-height scroll regions with sticky ledger headers instead of
+   stretching the page. Nothing is ever clipped horizontally: the raw selector
+   tucks under the asset id, and rationale text wraps in full.
+   ========================================================================== */
+
+/* bounded scroll region inside a flush card; .table th (sticky) pins to it */
+.onto-scroll { max-height: 460px; overflow-y: auto; }
+
+/* Source-of-record citation on an imported event class: present but quiet —
+   it matters when someone doubts a mapping, not while they read the meaning. */
+.onto-cite { margin-top: 4px; font-size: 11.5px; color: var(--fg-soft); }
+.onto-cite > summary { cursor: pointer; color: var(--accent); list-style: none; }
+.onto-cite > summary::-webkit-details-marker { display: none; }
+.onto-cite > summary::before { content: "▸ "; }
+.onto-cite[open] > summary::before { content: "▾ "; }
+.onto-cite > div { margin: 2px 0 0 12px; word-break: break-word; }
+.onto-cite code { font-size: 11px; }
+
+.onto-sel {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.onto-bind {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-soft);
+  white-space: nowrap;
+}
+
+/* ---- review docket ---- */
+.rq-scroll { max-height: min(560px, 62vh); overflow-y: auto; }
+.rq-hint {
+  padding: 10px 20px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border-soft);
+}
+.rq-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 15px 20px 15px 23px;
+  border-bottom: 1px solid var(--border-soft);
+  position: relative;
+  transition: background 0.1s;
+}
+.rq-item:last-child { border-bottom: 0; }
+.rq-item:hover { background: var(--bg-1); }
+/* left rail encodes the kind of change: mapping (scope), new concept (azure),
+   drift on a published binding (warn). Verdict red/green stays reserved. */
+.rq-item::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--scope-dim);
+  opacity: 0.55;
+}
+.rq-item.rq-info::before { background: var(--azure); opacity: 0.7; }
+.rq-item.rq-warn::before { background: var(--warn); opacity: 0.85; }
+
+.rq-main { flex: 1; min-width: 0; }
+.rq-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rq-top .rq-when {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rq-subject { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; margin-top: 8px; }
+.rq-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 1px 7px;
+  overflow-wrap: anywhere;
+}
+.rq-code.tgt { color: var(--scope); border-color: var(--scope-line); }
+.rq-arrow { color: var(--faint); font-size: 13px; flex-shrink: 0; }
+.rq-why {
+  margin-top: 7px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--fg-soft);
+  max-width: 880px;
+  overflow-wrap: anywhere;
+}
+.rq-facts { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-top: 9px; }
+.rq-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+.rq-fact .fk {
+  color: var(--faint);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.rq-flag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #ffc266;
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-line);
+  border-radius: var(--r-sm);
+  padding: 1px 7px;
+}
+html[data-theme="light"] .rq-flag { color: var(--warn); }
+
+.rq-actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-self: center;
+}
+.rq-actions button { justify-content: center; padding: 7px 16px; font-size: 11px; }
+.rq-actions .rq-verb-hint {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+  max-width: 160px;
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .rq-item { flex-direction: column; align-items: stretch; }
+  .rq-actions { flex-direction: row; align-self: flex-start; }
+}
+
+/* ---- automation strip: scheduled-job health in place of manual triggers ---- */
+.onto-jobs {
+  display: flex;
+  align-items: center;
+  gap: 10px 22px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-sm);
+  background: var(--bg-1);
+}
+.onto-jobs-k {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.onto-job { display: inline-flex; align-items: center; gap: 8px; }
+.onto-job-meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.onto-job.failed .onto-job-meta, .onto-job.overdue .onto-job-meta { color: var(--warn); }
+
+/* ---- review lanes: one tab per kind of decision, count pinned to each ---- */
+.rq-lanes {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 8px 14px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.rq-lane {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 8px 10px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.rq-lane:hover { color: var(--fg); background: transparent; }
+.rq-lane.active { color: var(--fg); border-bottom-color: var(--scope); }
+.rq-lane.info { opacity: 0.85; }
+.rq-lane .rq-lane-n {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--fg-soft);
+}
+.rq-lane.active .rq-lane-n { border-color: var(--scope-line); color: var(--scope); }
+.rq-lane.warn .rq-lane-n { background: var(--warn-soft); border-color: var(--warn-line); }
+
+/* conflict rows: published vs proposed, side by side */
+.rq-vs { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-top: 8px; }
+.rq-vs .rq-vs-k {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+/* drift rows: expected vs measured meter */
+.rq-drift { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.rq-drift .rq-drift-cell { font-family: var(--font-mono); font-size: 11.5px; color: var(--fg-soft); }
+.rq-drift .rq-drift-cell b { color: var(--fg); font-weight: 600; }
+.rq-dup { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+.rq-dup code { font-size: 11px; }
+
+/* plain-language explanation block: label column + sentence, model reasoning folded */
+.rq-plain { margin-top: 8px; display: grid; gap: 5px; max-width: 900px; }
+.rq-plain-row {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--fg-soft);
+}
+.rq-plain-row > span:last-child { overflow-wrap: anywhere; }
+.rq-plain-k {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding-top: 3px;
+}
+.rq-details { margin-top: 4px; }
+.rq-details summary { cursor: pointer; font-size: 11.5px; color: var(--muted); user-select: none; }
+.rq-details summary:hover { color: var(--fg); }
+.rq-details .rq-why { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 700px) {
+  .rq-plain-row { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* ============================================================================
+   ONTOLOGY — hub-and-spoke landing page (/)
+   Realm colours reuse the validated viz slots (blue / orange pass the CVD
+   and normal-vision gates on both card surfaces); risk tiers reuse the
+   status scale. Neither is ever colour-alone: every node carries a text
+   label and the tooltip restates realm and tier.
+   ========================================================================== */
+:root {
+  --onto-ext: var(--viz-1);
+  --onto-int: var(--viz-2);
+  --onto-risk-critical: var(--danger);
+  --onto-risk-high: var(--warn);
+  --onto-risk-medium: var(--muted);
+  --onto-risk-low: var(--success);
+}
+
+/* legend row under the card head */
+.onto-legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  padding: 10px 20px 4px;
+  font-size: 12px; color: var(--fg-soft);
+}
+.onto-legend-t { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.onto-legend-sep { display: inline-block; width: 1px; height: 16px; background: var(--border); margin: 0 8px; }
+.onto-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 1px 8px 1px 6px; border-radius: var(--r-pill);
+  border: 1px solid var(--border); background: var(--bg-3);
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--fg-soft); white-space: nowrap;
+}
+.onto-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--c, var(--muted)); flex: none; }
+.onto-chip.hollow i { background: transparent; border: 1.5px dashed var(--faint); }
+
+/* the wheel */
+.ow-wrap { position: relative; padding: 6px 12px 14px; }
+.onto-wheel { width: 100%; height: auto; display: block; }
+.ow-ring { fill: none; stroke: var(--border-soft); stroke-width: 1; }
+.ow-hub { fill: var(--fg); }
+.ow-hublbl { fill: var(--bg-2); font: 600 11px var(--font-mono); pointer-events: none; }
+.ow-caption { font: 11px var(--font-sans); fill: var(--muted); }
+.ow-catarc { fill: none; stroke: var(--border-strong); stroke-width: 10; cursor: pointer; }
+.ow-catlbl { font: 600 11px var(--font-sans); fill: var(--fg); paint-order: stroke; stroke: var(--bg-2); stroke-width: 3px; stroke-linejoin: round; cursor: pointer; }
+.ow-branch { stroke: var(--border-soft); stroke-width: 1; }
+.ow-branch.hub { stroke: var(--border-strong); }
+.ow-branch.unbound { stroke-dasharray: 2 3; }
+.ow-cls { stroke-width: 1.6; cursor: pointer; fill: var(--bg-2); }
+.ow-cls.unbound { stroke-dasharray: 2 2; }
+.ow-clslbl { font: 11px var(--font-mono); fill: var(--fg-soft); paint-order: stroke; stroke: var(--bg-2); stroke-width: 3px; stroke-linejoin: round; cursor: pointer; }
+.ow-clslbl.unbound { fill: var(--faint); }
+.ow-spoke { fill: none; stroke-opacity: 0.45; stroke-linecap: round; }
+.ow-spoke.gap { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4; stroke-opacity: 0.9; }
+.ow-ident { fill: none; stroke: var(--scope); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.ow-ast { stroke: var(--bg-2); stroke-width: 2; cursor: pointer; }
+.ow-ast.unbound { fill-opacity: 0.35; }
+.ow-astlbl { font: 600 12px var(--font-mono); fill: var(--fg); paint-order: stroke; stroke: var(--bg-2); stroke-width: 3px; stroke-linejoin: round; cursor: pointer; }
+.ow-astlbl .sub { font-weight: 400; font-size: 10.5px; fill: var(--muted); }
+.ow-astlbl.unbound { fill: var(--fg-soft); }
+.onto-wheel.focus .ow-g { opacity: 0.07; transition: opacity 0.12s; }
+.onto-wheel.focus .ow-g.on { opacity: 1; }
+.onto-wheel.focus .ow-spoke.on { stroke-opacity: 0.9; }
+.ow-tip {
+  position: absolute; z-index: 5; max-width: 380px;
+  background: var(--bg-3); border: 1px solid var(--border-strong); color: var(--fg);
+  padding: 9px 11px; border-radius: var(--r-md);
+  font: 11.5px/1.45 var(--font-mono); white-space: pre-wrap;
+  pointer-events: none; box-shadow: var(--shadow-md);
+}
+
+/* field stars */
+.onto-stars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px 16px 16px; }
+.onto-star { border: 1px solid var(--border-soft); border-radius: var(--r-md); background: var(--bg-1); padding: 8px 10px 2px; min-width: 0; }
+.onto-star-t { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 2px; }
+.onto-star svg { width: 100%; height: auto; display: block; }
+.onto-star .ow-hublbl { font-size: 10.5px; }
+.ow-crosswalk { font: 10.5px var(--font-mono); fill: var(--muted); }
+.ow-leaf { fill: var(--bg-1); stroke: var(--c, var(--muted)); stroke-width: 2; }
+.ow-leaf.know { fill: var(--c, var(--muted)); }
+.ow-leaflbl { font: 10.5px var(--font-sans); fill: var(--fg-soft); paint-order: stroke; stroke: var(--bg-1); stroke-width: 3px; stroke-linejoin: round; }
+.ow-leaflbl .asset { font-weight: 600; fill: var(--fg); }
+.ow-leaflbl .path { font-family: var(--font-mono); font-size: 10px; }
+.ow-leaflbl .scoped { font-size: 9.5px; fill: var(--muted); }
+.ow-leaflbl .warn { fill: var(--warn); }
+@media (max-width: 1100px) { .onto-stars { grid-template-columns: 1fr; } }
