@@ -816,7 +816,8 @@ async def run(event: dict[str, Any]) -> dict[str, Any]:
     """Action ``knowledge_import``.
 
     Optional event keys:
-      asset_ids   restrict to these assets (default: every asset in the corpus)
+      asset_ids   restrict to these assets — the ids the corpus will be applied to,
+                  after any alias / override / re-homing (default: every asset)
       skip_probe  true = derive and queue without live probing (offline/dry runs)
       dry_run     true = derive and report, write nothing
       refresh     true = supersede this importer's own still-open proposals for
@@ -841,7 +842,8 @@ async def run(event: dict[str, Any]) -> dict[str, Any]:
             doc["asset_id"] = alias[aid]
         elif override and ":" in aid:
             doc["asset_id"] = f"{override}:{aid.partition(':')[2]}"
-    if not override:
+    # A dry run reports the corpus as written and touches nothing, so re-homing (a lookup) is skipped.
+    if not override and not event.get("dry_run"):
         await _rehome_missing_assets(corpus, alias)
     bundles = derive_candidates(corpus)
     only = set(event.get("asset_ids") or [])
