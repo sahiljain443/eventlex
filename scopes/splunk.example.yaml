@@ -2,12 +2,20 @@
 version: 1
 source: splunk
 scopes:
-  idp:
+  idp_okta:
     description: "Workforce identity provider system log"
-    selector: "index=idp"
+    selector: "index=idp_okta"
     family_key: sourcetype
     identity_realm: internal
     sensitivity: medium
+    profile_priority: 1
+    tags: [identity]
+  idp_auth0:
+    description: "Customer identity provider log stream"
+    selector: "index=idp_auth0"
+    family_key: sourcetype
+    identity_realm: external
+    sensitivity: high
     profile_priority: 1
     tags: [identity]
   cloudtrail:

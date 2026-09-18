@@ -6,7 +6,7 @@
 # Facts below (record field names, event names) are AWS CloudTrail vendor facts, not specific to
 # any one deployment:
 # https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
-asset_id: splunk:aws_cloudtrail
+asset_id: splunk:cloudtrail
 dispatch_key: eventName
 
 activity_map:
@@ -15,7 +15,7 @@ activity_map:
   # console sign-in.
   AssumeRole:        { class_key: authentication.token_grant, confidence: 0.85 }
   CreateAccessKey:   { class_key: cloud.credential_change, confidence: 0.95 }
-  CreateUser:        { class_key: cloud.credential_change, confidence: 0.9 }
+  CreateUser:        { class_key: account_change.user_lifecycle, confidence: 0.85 }
   StopLogging:       { class_key: cloud.audit_tamper, confidence: 0.95 }
   DeleteTrail:       { class_key: cloud.audit_tamper, confidence: 0.95 }
   # A Secrets Manager read; the closest generic class today is cloud.data_access even though its

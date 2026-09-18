@@ -4,7 +4,7 @@
 #
 # Facts below (event type values, field paths) are Okta System Log vendor facts, not specific to
 # any one deployment: https://developer.okta.com/docs/reference/api/system-log/
-asset_id: splunk:okta
+asset_id: splunk:idp_okta
 dispatch_key: eventType
 
 activity_map:

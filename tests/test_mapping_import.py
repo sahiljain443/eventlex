@@ -30,7 +30,7 @@ EXAMPLE_MAPPINGS_DIR = REPO_ROOT / "mappings"
 @pytest.fixture()
 def example_docs() -> list[dict]:
     docs = load_mapping_files(EXAMPLE_MAPPINGS_DIR)
-    assert {d["asset_id"] for d in docs} == {"splunk:okta", "splunk:auth0", "splunk:aws_cloudtrail"}
+    assert {d["asset_id"] for d in docs} == {"splunk:idp_okta", "splunk:idp_auth0", "splunk:cloudtrail"}
     return docs
 
 
@@ -50,9 +50,9 @@ def test_every_activity_map_entry_becomes_an_event_binding(example_docs, boot):
 
 def test_discriminator_fields_are_asset_specific(boot):
     by_asset = {b["asset_id"]: b["discriminator_field"] for b in boot["event_bindings"]}
-    assert by_asset["splunk:okta"] == "eventType"
-    assert by_asset["splunk:auth0"] == "data.type"
-    assert by_asset["splunk:aws_cloudtrail"] == "eventName"
+    assert by_asset["splunk:idp_okta"] == "eventType"
+    assert by_asset["splunk:idp_auth0"] == "data.type"
+    assert by_asset["splunk:cloudtrail"] == "eventName"
 
 
 def test_all_binding_classes_exist_in_the_catalog(boot):
@@ -68,21 +68,21 @@ def test_field_bindings_mirror_the_mapping_files(boot):
         by_asset.setdefault(fb["asset_id"], {})[fb["canonical_field"]] = fb["source_path"]
         formats[(fb["asset_id"], fb["canonical_field"])] = fb["value_format"]
 
-    assert by_asset["splunk:okta"]["geo_country"] == "client.geographicalContext.country"
-    assert by_asset["splunk:auth0"]["geo_country"] == "data.location_info.country_code"
-    assert by_asset["splunk:aws_cloudtrail"]["actor_user"] == "userIdentity.arn"
+    assert by_asset["splunk:idp_okta"]["geo_country"] == "client.geographicalContext.country"
+    assert by_asset["splunk:idp_auth0"]["geo_country"] == "data.location_info.country_code"
+    assert by_asset["splunk:cloudtrail"]["actor_user"] == "userIdentity.arn"
 
     # Okta ships full country names, Auth0 ships ISO codes -- the two example files declare it.
-    assert formats[("splunk:okta", "geo_country")] == "country_name"
-    assert formats[("splunk:auth0", "geo_country")] == "iso3166_alpha2"
-    assert formats[("splunk:okta", "actor_user")] is None
+    assert formats[("splunk:idp_okta", "geo_country")] == "country_name"
+    assert formats[("splunk:idp_auth0", "geo_country")] == "iso3166_alpha2"
+    assert formats[("splunk:idp_okta", "actor_user")] is None
 
 
 def test_confidence_carries_through_for_reduced_confidence_entries(boot):
     by_key = {(b["asset_id"], b["discriminator_value"]): b["confidence"] for b in boot["event_bindings"]}
-    assert by_key[("splunk:auth0", "sertft")] == 0.7
-    assert by_key[("splunk:auth0", "s")] == 0.95
-    assert by_key[("splunk:okta", "policy.evaluate_sign_on")] == 0.7
+    assert by_key[("splunk:idp_auth0", "sertft")] == 0.7
+    assert by_key[("splunk:idp_auth0", "s")] == 0.95
+    assert by_key[("splunk:idp_okta", "policy.evaluate_sign_on")] == 0.7
 
 
 # ── unclassified / malformed entries fail loudly ─────────────────────────────

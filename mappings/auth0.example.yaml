@@ -4,7 +4,7 @@
 #
 # Facts below (log event type codes, field paths) are Auth0 vendor facts, not specific to any one
 # deployment: https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes
-asset_id: splunk:auth0
+asset_id: splunk:idp_auth0
 dispatch_key: data.type
 
 activity_map:

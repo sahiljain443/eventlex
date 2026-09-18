@@ -210,6 +210,21 @@ async def import_mappings(conn: Any, mappings_dir: Path | None = None) -> dict[s
 
     event_published = event_skipped = field_published = field_skipped = 0
     async with conn.transaction():
+        # A mapping file is itself a declaration that the asset exists: register it (never
+        # downgrading an existing row) so its bindings have a parent to attach to.
+        for asset_id in sorted({d["asset_id"] for d in docs}):
+            source, _, scope = asset_id.partition(":")
+            if source and scope:
+                await conn.execute(
+                    """
+                    INSERT INTO ontology.telemetry_assets (asset_id, source, scope, registry_status)
+                    VALUES ($1, $2, $3, 'registered')
+                    ON CONFLICT (asset_id) DO NOTHING
+                    """,
+                    asset_id,
+                    source,
+                    scope,
+                )
         for eb in boot["event_bindings"]:
             bid = await publish_event_binding(
                 conn,

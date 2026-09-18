@@ -2,9 +2,9 @@
 version: 1
 source: datadog
 scopes:
-  idp:
+  idp_okta:
     description: "Workforce identity provider system log (Datadog Logs)"
-    selector: "source:idp"
+    selector: "source:idp_okta"
     identity_realm: internal
     sensitivity: medium
     profile_priority: 1
