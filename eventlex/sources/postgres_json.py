@@ -87,7 +87,16 @@ class PostgresJsonAdapter(BaseAdapter):
             finally:
                 await conn.close()
 
-        return asyncio.run(go())
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return asyncio.run(go())
+        # Called from inside a running loop (a test, an interactive session): hop to a helper thread so
+        # the private loop never nests. Production callers already wrap adapters in asyncio.to_thread.
+        import concurrent.futures
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:
+            return ex.submit(asyncio.run, go()).result()
 
     # ── expressions (JSON documents) ────────────────────────────────────────
     def shape_expr(self, field: str, value: str) -> str | None:
