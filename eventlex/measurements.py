@@ -13,8 +13,8 @@ import json
 from datetime import UTC, datetime
 from typing import Any
 
-from eventlex.db import execute, fetch, fetchrow, fetchval
 from eventlex.core.vocab import check_binding_table
+from eventlex.db import execute, fetch, fetchrow, fetchval
 from eventlex.drift import SUSPECT_DAYS, WEEKDAY_HISTORY_WEEKS
 
 

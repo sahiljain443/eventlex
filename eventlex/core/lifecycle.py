@@ -29,7 +29,6 @@ from typing import Any
 from eventlex import db as _db
 from eventlex.core.vocab import (
     ANALYST_SESSION_SUMMARY,
-    BINDING_TABLES,
     CANONICAL_FIELDS,
     CONFLICTS_WITH_PUBLISHED,
     FLAG_PROPOSAL_TYPES,
