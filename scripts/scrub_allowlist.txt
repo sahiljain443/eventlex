@@ -7,3 +7,5 @@
 \.gitignore:[0-9]+:\*\.local$
 # RFC 4122 example UUID used in documentation and tests
 426614174000
+# the same Vite ignore line as it appears in a history diff
+^[0-9]+:\+\*\.local$
