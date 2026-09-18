@@ -28,6 +28,7 @@ from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
+import yaml
 
 from eventlex.core import vocab
 from eventlex.discovery import knowledge as K
