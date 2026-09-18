@@ -1,12 +1,12 @@
 # Scrub report
 
-Generated 2026-09-18T00:36:42Z at commit ac0c9f9 on branch main.
+Generated 2026-09-18T00:51:24Z at commit ce261f3 on branch main.
 
 | check | result |
 |---|---|
 | private denylist loaded | yes (path not recorded) |
 | working tree | clean |
-| every commit | **hits** |
+| every commit (diffs, messages, identities) | clean |
 | gitleaks (all commits) | clean |
 | distinct author/committer identities | 1 |
 | remotes | none |
@@ -17,14 +17,14 @@ Generated 2026-09-18T00:36:42Z at commit ac0c9f9 on branch main.
 
 ## Tracked files
 
-182 files; largest directories:
+191 files; largest directories:
 
       68 eventlex
-      29 tests
+      30 tests
+      25 docs
       23 ui
-      21 docs
+       9 scripts
        9 migrations
-       5 scripts
        5 deploy
        5 .github
        3 mappings
