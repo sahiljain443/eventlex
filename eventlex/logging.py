@@ -81,7 +81,16 @@ def _sanitize(value: Any, _path: str = "$") -> Any:
 
 
 # Well-known context keys lifted to the top level of each record.
-_PAYLOAD_KEYS = ("run_id", "asset_id", "source", "scope", "stage", "action", "consumer_id", "consumer_version")
+_PAYLOAD_KEYS = (
+    "run_id",
+    "asset_id",
+    "source",
+    "scope",
+    "stage",
+    "action",
+    "consumer_id",
+    "consumer_version",
+)
 
 _STANDARD_RECORD_ATTRS = frozenset(logging.LogRecord("", 0, "", 0, "", None, None).__dict__.keys()) | {
     "taskName",

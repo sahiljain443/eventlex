@@ -29,12 +29,14 @@ from typing import Any
 from eventlex import db as _db
 from eventlex.core.vocab import (
     ANALYST_SESSION_SUMMARY,
+    BINDING_TABLES,
     CANONICAL_FIELDS,
     CONFLICTS_WITH_PUBLISHED,
     FLAG_PROPOSAL_TYPES,
     RELEASE_SESSION_MINUTES,
     RESOLVABLE_STATUSES,
     VALUE_FORMATS,
+    check_binding_table,
     normalize_value_format,
 )
 from eventlex.logging import get_logger
@@ -278,14 +280,9 @@ async def clear_consumer_drift_marks(conn: Any, binding_id: Any) -> None:
         )
 
 
-BINDING_TABLES = ("event_bindings", "field_bindings")
-
-
 def _check_table(table: str) -> str:
     """Every table name interpolated into SQL in this module passes through here first."""
-    if table not in BINDING_TABLES:
-        raise ValueError(f"unknown binding table {table!r}; expected one of {BINDING_TABLES}")
-    return table
+    return check_binding_table(table)
 
 
 def _table_for(p: Any) -> str:

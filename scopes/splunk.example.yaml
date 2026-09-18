@@ -1,0 +1,19 @@
+# Example scope registry for a Splunk adapter. Copy to your EVENTLEX_SCOPES_DIR and edit.
+version: 1
+source: splunk
+scopes:
+  idp:
+    description: "Workforce identity provider system log"
+    selector: "index=idp"
+    family_key: sourcetype
+    identity_realm: internal
+    sensitivity: medium
+    profile_priority: 1
+    tags: [identity]
+  cloudtrail:
+    description: "Cloud provider management-plane audit trail"
+    selector: "index=cloudtrail"
+    identity_realm: internal
+    sensitivity: medium
+    profile_priority: 2
+    tags: [cloud]

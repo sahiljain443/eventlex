@@ -64,6 +64,8 @@ ignore = ["E501", "S101"]
 "eventlex/core/lifecycle.py" = ["S608"]
 # Interpolates only validated table names and integer interval constants.
 "eventlex/measurements.py" = ["S608"]
+# Table name is regex-validated in the constructor; every value travels as a bound parameter.
+"eventlex/sources/postgres_json.py" = ["S608"]
 "migrations/**" = ["S608"]
 "tests/**" = ["S105", "S106", "S108"]
 

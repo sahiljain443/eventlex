@@ -1,0 +1,11 @@
+# Example scope registry for a Datadog adapter. Copy to your EVENTLEX_SCOPES_DIR and edit.
+version: 1
+source: datadog
+scopes:
+  idp:
+    description: "Workforce identity provider system log (Datadog Logs)"
+    selector: "source:idp"
+    identity_realm: internal
+    sensitivity: medium
+    profile_priority: 1
+    tags: [identity]

@@ -79,6 +79,17 @@ ASSET_SENSITIVITIES = ("low", "medium", "high", "restricted")
 ASSET_STATUSES_SETTABLE = ("registered", "disabled")
 IDENTITY_LINK_PROVENANCES = ("authoritative", "analyst_confirmed", "observed", "llm_suggested")
 
+# The two binding tables. Every table name interpolated into SQL anywhere in eventlex passes
+# through check_binding_table() first.
+BINDING_TABLES = ("event_bindings", "field_bindings")
+
+
+def check_binding_table(table: str) -> str:
+    if table not in BINDING_TABLES:
+        raise ValueError(f"unknown binding table {table!r}; expected one of {BINDING_TABLES}")
+    return table
+
+
 # Skip reason for a new-mapping approval blocked by a DIFFERENT published mapping of the same fact.
 CONFLICTS_WITH_PUBLISHED = "conflicts_with_published"
 
