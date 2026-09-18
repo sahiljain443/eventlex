@@ -233,7 +233,7 @@ const LANE_HINT: Record<string, string> = {
   drift:
     "Each row is a mapping that has stopped matching the data the way it used to, on two nightly checks in a row, compared against the same weekday in earlier weeks. Keep mapping means \"this is expected, leave it\" and does not change its trust score. Retire mapping removes it; rules that use it will show a warning until they are recompiled.",
   outcome:
-    "Each row is a mapping that hunt rules have used for two weeks without ever matching an event. Keep mapping if the behaviour is genuinely rare right now. Retire mapping if the mapping points at data that can never match.",
+    "Each row is a mapping that consumers have used for two weeks without ever matching an event. Keep mapping if the behaviour is genuinely rare right now. Retire mapping if the mapping points at data that can never match.",
   auto_published:
     "These mappings are already in use. They were published automatically because every automatic check passed with high confidence. Nothing is required here; review them when you can. Approve confirms a human agrees; Reject removes the mapping.",
   failed_checks:
