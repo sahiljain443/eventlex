@@ -1,0 +1,71 @@
+# 10. Operating
+
+## Deployment shapes
+
+- **docker compose** (`deploy/docker-compose.yml`): Postgres, API, UI (nginx proxying the API under
+  the same origin), scheduler. Reference and demo.
+- **Kubernetes**: run the API image as a Deployment, the UI image as a Deployment, and one CronJob per
+  discovery action calling `eventlex discovery <action>`; Postgres managed or your own.
+- **Serverless**: wrap `eventlex.discovery.runner.run_action` in your function handler; the API image
+  runs behind any ASGI-compatible adapter.
+- **Library only**: `pip install eventlex`, use `eventlex.resolver` from your application, run
+  discovery from your existing scheduler.
+
+## Configuration reference
+
+| variable | purpose |
+|---|---|
+| `DATABASE_URL` | Postgres DSN (`postgresql://user:pass@host:5432/db?sslmode=require`) |
+| `EVENTLEX_DB_POOL_MIN` / `_MAX` / `EVENTLEX_DB_TIMEOUT_S` | pool sizing, per-statement ceiling |
+| `EVENTLEX_SOURCES` | comma list of adapter keys to register (`splunk,datadog,postgres_json`) |
+| `EVENTLEX_SPLUNK_*`, `EVENTLEX_DATADOG_*`, `EVENTLEX_PGJSON_*` | adapter credentials (chapter 3) |
+| `EVENTLEX_SCOPES_DIR` | scope registry YAMLs |
+| `EVENTLEX_CATALOG_DIR` | catalog overrides (chapter 9) |
+| `EVENTLEX_MAPPINGS_DIR`, `EVENTLEX_KNOWLEDGE_DIR` | curated mappings, knowledge corpus (chapter 5) |
+| `EVENTLEX_LLM_PROVIDER` / `_MODEL` / `EVENTLEX_LLM_USAGE_SINK` | model provider (chapter 4) |
+| `EVENTLEX_PROPOSER_DOMAIN_HINT` | what the proposer should value most |
+| `EVENTLEX_AUTO_PUBLISH_POLICY` / `_FLOOR` / `_COVERAGE_FLOOR` | trust policy (trust model) |
+| `EVENTLEX_OUTCOME_SOURCE` | `null` or `package.module:Class` implementing `OutcomeSource` |
+| `EVENTLEX_AUTH_MODE` | `none` (loopback only) · `apikey` · `oidc` |
+| `EVENTLEX_API_BIND` | bind address; `none` mode refuses non-loopback |
+| `EVENTLEX_API_KEYS` | `key:role:email,...` for `apikey` mode |
+| `EVENTLEX_OIDC_ISSUER` / `_AUDIENCE` / `_JWKS_URL` / `_ROLE_CLAIM` / `_DEFAULT_ROLE` | `oidc` mode |
+| `EVENTLEX_API_CORS_ORIGINS` | allowed browser origins (empty = none) |
+| `EVENTLEX_TRUST_PROXY` | honour `X-Forwarded-For` for audit client addresses |
+| `EVENTLEX_RESOLVER_DISAMBIGUATION` / `_VALIDATION` / `_SOURCE_SELECTION` | resolver facets (default on) |
+| `EVENTLEX_*_MAX_*`, `EVENTLEX_PROFILE_CONCURRENCY` | caps (chapter 6) |
+| `LOG_LEVEL` | logger level |
+
+## Auth modes
+
+- `none` — every request is a local admin. The app refuses to start unless it binds to loopback.
+- `apikey` — `Authorization: Bearer <key>`; keys carry a role and an identity for the audit log.
+- `oidc` — RS256 JWTs from any OpenID provider; role from a claim you name (highest of
+  viewer/analyst/admin present); email from `email` / `preferred_username`.
+
+Roles: **viewer** reads everything; **analyst** issues verdicts; **admin** edits assets, bindings,
+identity links, and triggers jobs. Every mutation lands in `ontology.audit_log`.
+
+## Migrations and upgrades
+
+`eventlex db upgrade` is idempotent; run it on every deploy before starting the API. `eventlex db
+upgrade --sql` prints the DDL for review. Downgrades exist per revision. Catalog changes need
+`eventlex bootstrap` afterwards (realms, classes; never deletes).
+
+## Backups and retention
+
+The ontology is small; a nightly `pg_dump` of the `ontology` schema is sufficient.
+`binding_measurements` and `asset_measurements` grow by one row per binding/asset per sweep; prune
+rows older than your drift window (default history is five weeks) with a scheduled `DELETE`.
+`llm_usage` is optional and append-only.
+
+## Observability
+
+Logs are JSON lines (`LOG_LEVEL`); the PII guard raises on any `raw` payload. `GET /ontology/status`
+summarises every job's last run against its expected cadence (`ok · running · failed · overdue ·
+never`). `GET /health` is unauthenticated for probes.
+
+## Local hooks
+
+`scripts/install-hooks.sh` installs the scrub check on commit/push and a secret scan on push. Set
+`SCRUB_DENYLIST` to your organisation's private pattern list so internal names never reach a commit.

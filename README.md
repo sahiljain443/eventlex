@@ -1,12 +1,78 @@
 # eventlex
 
-A continuously verified ontology of what your security telemetry means and where it lives.
+**A continuously verified ontology of what your security telemetry means and where it lives — so the
+AI tooling you build on top of it stops guessing.**
 
-eventlex maps the raw event types and fields in your log sources (Splunk, Datadog, and
-anything you write an adapter for) onto a fixed catalog of security behaviours, keeps every
-mapping grounded in live data with per-fact confidence, coverage and provenance, re-verifies
-it on a schedule so it cannot silently rot, and hands consuming applications — detection-rule
-generators, investigation assistants, chat tools — a trustworthy answer to "which source,
-which event type, which field" before they write a query.
+Every SIEM has the same rot problem: someone once mapped `eventType=user.session.start` to "login"
+and `client.geographicalContext.country` to "country", nobody measured it since, the vendor renamed
+a field, and now a detection rule (or a model writing one) filters on values that never match.
+eventlex treats those mappings as **facts with evidence**: each one has provenance, confidence,
+measured coverage, a value format, a last-verified timestamp and a release number; a scheduled job
+re-measures them against live data and flags drift; and applications *pin* the release they were
+built against so they hear when their knowledge changed.
 
-**Status:** pre-release, under active extraction. Not yet published.
+```
+sources (Splunk · Datadog · yours) ──▶ deterministic profiling ──▶ LLM proposes ──▶ live-probe validation
+      ──▶ policy-gated publication ──▶ analyst docket ──▶ resolver ──▶ your rule generator / assistant
+                                  ▲                                          │
+                                  └────── nightly re-verification + drift ◀───┘  (release pins)
+```
+
+## What you get
+
+- **A versioned ontology on plain Postgres** — telemetry assets, a curated catalog of security
+  behaviours, event/field bindings with confidence · coverage · value format · provenance, proposals,
+  releases, identity joins, measurements. One extension (`pgcrypto`), six migrations.
+- **A discovery loop** — census, stratified profiling, redaction, model proposals through a single
+  forced tool call, deterministic validation with live probes (including a rare-event pass),
+  three auto-publish policies, nightly re-verification with same-weekday drift baselines, outcome
+  feedback, and import of *cited* vendor knowledge that is probed before it can publish.
+- **A resolver for consumers** — a disambiguation block for prompts, advisory checks on generated
+  queries (unknown event types, literals in the wrong value format), source selection among stores
+  that carry the same scope, and release pins with drift notification.
+- **A review docket** — REST API (`none` / API-key / OIDC auth, audited) and a React UI: lanes,
+  verdicts, asset admin, identity joins, an overview wheel.
+- **Adapters and providers you can swap** — Splunk, Datadog Logs and a Postgres-JSON adapter ship;
+  Anthropic API, Amazon Bedrock and a deterministic Null provider ship. Ten methods add a store.
+- **A no-cloud demo** — synthetic identity-provider and cloud-audit events, the whole loop without a
+  model, drift you can trigger yourself.
+
+## Quickstart
+
+```bash
+git clone https://github.com/sahiljain443/eventlex.git && cd eventlex
+docker compose -f deploy/docker-compose.yml up --build
+# UI: http://localhost:8088  (API key: demo-admin-key)   API: http://localhost:8080
+docker compose -f deploy/docker-compose.yml exec api eventlex discovery knowledge_import
+```
+
+Then read [the guide](docs/guide/01-concepts.md): concepts → quickstart → connecting your sources →
+choosing a model → bootstrapping knowledge → running discovery → the docket → consuming the ontology
+→ extending the catalog → operating → security → limitations → beyond security.
+
+## Using it from your application
+
+```python
+from eventlex import resolver
+
+ctx = await resolver.ontology_context(["splunk:idp"])
+prompt += resolver.disambiguation_block(ctx)                 # verified values and paths, in the prompt
+notes = resolver.advisory_field_check(artifact, ctx)          # soft warnings on what the model wrote
+await resolver.pin_consumer("rule", rule_id, version, ctx, resolver.bindings_used(artifact, ctx))
+drift = await resolver.drift_for_consumer("rule", rule_id)   # later: has the knowledge changed?
+```
+
+## What it is not
+
+eventlex is the knowledge layer. It ships **no detection engine, ingest pipeline or alerting**; those
+are your consumers. Identity resolution is analyst-declared, not automatic. Compound event types
+(field A **and** field B) are a known gap. See [limitations](docs/guide/12-limitations-and-roadmap.md).
+
+## Status
+
+Pre-release (`0.1.0.dev0`). The schema, adapter contract and resolver API are stable enough to build
+on; expect additive changes before 0.1.0.
+
+## License
+
+[MIT](LICENSE). See [NOTICE](NOTICE), [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md).
