@@ -19,6 +19,7 @@ from typing import Any
 
 from eventlex.logging import get_logger
 from eventlex.profiling import DEFAULT_META_PREFIXES
+from eventlex.resolver.fragments import splunk_compared_values
 from eventlex.sources.base import (
     CENSUS_WINDOW_H,
     QUERY_TIMEOUT_S,
@@ -168,6 +169,9 @@ class SplunkAdapter(BaseAdapter):
         name. Array markers fold away: the profiler records ``target[].id``; presence is the same."""
         safe = safe_query_value(path.replace("[]", ""))
         return f'"{safe}"=*' if safe else None
+
+    def compared_values(self, fragment: str, field: str) -> list[str]:
+        return sorted(splunk_compared_values(fragment, field))
 
     # ── inventory + sampling ────────────────────────────────────────────────
     def census(self, window_h: int = CENSUS_WINDOW_H) -> list[Asset]:

@@ -19,6 +19,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from eventlex.logging import get_logger
+from eventlex.resolver.fragments import datadog_compared_values
 from eventlex.sources.base import (
     CENSUS_WINDOW_H,
     QUERY_TIMEOUT_S,
@@ -137,6 +138,9 @@ class DatadogAdapter(BaseAdapter):
             return None
         attr = attr.replace("[]", "")
         return f"@{attr}:*" if safe_field(attr) else None
+
+    def compared_values(self, fragment: str, field: str) -> list[str]:
+        return sorted(datadog_compared_values(fragment, field))
 
     # ── inventory + sampling ────────────────────────────────────────────────
     def census(self, window_h: int = CENSUS_WINDOW_H) -> list[Asset]:
