@@ -44,7 +44,10 @@ def generate(ctx: dict, asset_id: str, needs: dict) -> dict:
         parts.append(" OR ".join(e for e in exprs if e))
     fragment = " ".join(f"({p})" for p in parts if p)
     columns = sorted(set(needs["fields"]) | {"actor_user", "src_ip"})
-    where = " AND ".join(f"e.activity IN ({', '.join(repr(v) for v in vs)})" for vs in values_by_field.values()) or "TRUE"
+    where = (
+        " AND ".join(f"e.activity IN ({', '.join(repr(v) for v in vs)})" for vs in values_by_field.values())
+        or "TRUE"
+    )
     sql = f"SELECT e.event_time, {', '.join('e.' + c for c in columns)} FROM events e WHERE {where}"  # noqa: S608 — illustrative sketch
     paths = [b["source_path"] for b in asset["field_bindings"] if b["canonical_field"] in columns]
     return {

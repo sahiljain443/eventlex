@@ -56,10 +56,10 @@ choosing a model → bootstrapping knowledge → running discovery → the docke
 from eventlex import resolver
 
 ctx = await resolver.ontology_context(["splunk:idp"])
-prompt += resolver.disambiguation_block(ctx)                 # verified values and paths, in the prompt
-notes = resolver.advisory_field_check(artifact, ctx)          # soft warnings on what the model wrote
+prompt += resolver.disambiguation_block(ctx)  # verified values and paths, in the prompt
+notes = resolver.advisory_field_check(artifact, ctx)  # soft warnings on what the model wrote
 await resolver.pin_consumer("rule", rule_id, version, ctx, resolver.bindings_used(artifact, ctx))
-drift = await resolver.drift_for_consumer("rule", rule_id)   # later: has the knowledge changed?
+drift = await resolver.drift_for_consumer("rule", rule_id)  # later: has the knowledge changed?
 ```
 
 ## What it is not

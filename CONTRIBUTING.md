@@ -46,6 +46,8 @@ can be plugged in.
 - One topic per PR; tests for behaviour changes; update the relevant guide page.
 - Commit messages describe the behaviour, not the history.
 - CI must be green: lint, tests (with the Postgres service), UI build, scrub check, secret scan.
+- The formatter version is pinned in `pyproject.toml` (`ruff==…`) so local and CI formatting agree; run
+  `pip install -e '.[dev]'` again after pulling a version bump.
 
 ## Licensing
 
