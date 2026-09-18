@@ -90,7 +90,7 @@ def compact_profile(
         "asset_id": asset["asset_id"],
         "source": asset["source"],
         "scope": asset["scope"],
-        "selector": asset.get("required_prefix"),
+        "selector": asset.get("selector"),
         "identity_realm": asset.get("identity_realm"),
         "sensitivity": sensitivity,
         "window_hours": 24,

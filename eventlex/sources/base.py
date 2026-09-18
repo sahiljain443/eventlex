@@ -105,7 +105,9 @@ class BaseAdapter(ABC):
 
     def and_expr(self, *exprs: str | None) -> str:
         """Combine expressions; the default is whitespace conjunction, which both Splunk's search
-        language and Datadog's log query language use."""
+        language and Datadog's log query language use. ``None`` operands are dropped, so check the
+        result of ``shape_expr`` / ``exists_expr`` yourself when that sub-expression is required —
+        otherwise an unexpressible value silently degrades to the remaining operands."""
         return " ".join(e for e in exprs if e).strip()
 
     # ── inventory + sampling ────────────────────────────────────────────────
