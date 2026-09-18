@@ -65,12 +65,12 @@ class TestJsonpath:
 
 class TestMappingsLoader:
     def test_load_mapping_by_asset_id(self):
-        doc = load_mapping("splunk:okta")
+        doc = load_mapping("splunk:idp_okta")
         assert doc["dispatch_key"] == "eventType"
         assert doc["activity_map"]["user.session.start"]["class_key"] == "authentication.session_start"
 
     def test_has_mapping(self):
-        assert has_mapping("splunk:auth0")
+        assert has_mapping("splunk:idp_auth0")
         assert not has_mapping("splunk:does_not_exist")
 
     def test_unknown_asset_raises_keyerror(self):
@@ -78,10 +78,10 @@ class TestMappingsLoader:
             load_mapping("splunk:does_not_exist")
 
     def test_field_paths_and_value_formats(self):
-        paths = field_paths("splunk:auth0")
+        paths = field_paths("splunk:idp_auth0")
         assert paths["actor_user"] == "data.user_name"
         assert paths["geo_country"] == "data.location_info.country_code"
-        formats = value_formats("splunk:auth0")
+        formats = value_formats("splunk:idp_auth0")
         assert formats["geo_country"] == "iso3166_alpha2"
         assert "actor_user" not in formats
 
@@ -102,7 +102,7 @@ class TestBindingsFirst:
 
     def test_binding_outranks_mapping_and_is_recorded(self):
         cols, via = derive_columns_with_provenance(
-            "splunk:auth0",
+            "splunk:idp_auth0",
             self.RAW,
             bindings={"actor_user": {"source_path": "identity.login", "value_format": "email"}},
         )
@@ -111,7 +111,7 @@ class TestBindingsFirst:
 
     def test_unresolved_binding_falls_through_to_mapping(self):
         cols, via = derive_columns_with_provenance(
-            "splunk:auth0", self.RAW, bindings={"actor_user": "not.here"}
+            "splunk:idp_auth0", self.RAW, bindings={"actor_user": "not.here"}
         )
         assert cols["actor_user"] == "alice@example.com" and via["actor_user"] == "mapping"
 
@@ -130,7 +130,9 @@ class TestBindingsFirst:
         assert via == {"actor_user": "default", "src_ip": "default"}
 
     def test_mapping_provenance_summary(self):
-        prov = mapping_provenance("splunk:auth0", bindings={"geo_country": "data.location_info.country_code"})
+        prov = mapping_provenance(
+            "splunk:idp_auth0", bindings={"geo_country": "data.location_info.country_code"}
+        )
         assert prov["binding"] == ["geo_country"]
         assert "actor_user" in prov["mapping"]
         assert prov["default"] == []
@@ -159,11 +161,11 @@ class TestValueNormalization:
             "actor": {"alternateId": "a"},
             "client": {"ipAddress": "10.1.1.1", "geographicalContext": {"country": "United States"}},
         }
-        assert derive_columns("splunk:okta", okta)["geo_country"] == "US"
+        assert derive_columns("splunk:idp_okta", okta)["geo_country"] == "US"
 
         # Auth0-shaped raw: ISO code passes through unchanged.
         auth0 = {"data": {"type": "s", "location_info": {"country_code": "IN"}}}
-        assert derive_columns("splunk:auth0", auth0)["geo_country"] == "IN"
+        assert derive_columns("splunk:idp_auth0", auth0)["geo_country"] == "IN"
 
     def test_ip_port_and_brackets_stripped(self):
         assert parse_ip("10.0.0.1:443") == "10.0.0.1"
@@ -200,7 +202,7 @@ class TestPublishedBindingsLoader:
             },
         ]
         monkeypatch.setitem(sys.modules, "eventlex.db", self._stub_db(rows, calls))
-        out = asyncio.run(fb.load_published("splunk:auth0", now=1000.0))
+        out = asyncio.run(fb.load_published("splunk:idp_auth0", now=1000.0))
         assert out == {
             "geo_country": {
                 "source_path": "data.location_info.country_code",
@@ -209,11 +211,11 @@ class TestPublishedBindingsLoader:
             }
         }
         assert "status = 'published' AND class_key IS NULL" in calls[0][0]
-        assert calls[0][1] == ("splunk:auth0",)
+        assert calls[0][1] == ("splunk:idp_auth0",)
         # cached within the TTL, refetched after it
-        asyncio.run(fb.load_published("splunk:auth0", now=1200.0))
+        asyncio.run(fb.load_published("splunk:idp_auth0", now=1200.0))
         assert len(calls) == 1
-        asyncio.run(fb.load_published("splunk:auth0", now=1000.0 + fb.CACHE_TTL_S + 1))
+        asyncio.run(fb.load_published("splunk:idp_auth0", now=1000.0 + fb.CACHE_TTL_S + 1))
         assert len(calls) == 2
 
     def test_db_failure_is_empty_and_briefly_cached(self, monkeypatch):
@@ -239,7 +241,7 @@ class TestPublishedBindingsLoader:
         calls: list = []
         monkeypatch.setitem(sys.modules, "eventlex.db", self._stub_db([], calls))
         assert asyncio.run(fb.bindings_for("splunk", "auth0")) == {}
-        assert calls and calls[0][1] == ("splunk:auth0",)
+        assert calls and calls[0][1] == ("splunk:idp_auth0",)
 
     def test_asset_id_helper(self):
-        assert fb.asset_id("splunk", "auth0") == "splunk:auth0"
+        assert fb.asset_id("splunk", "auth0") == "splunk:idp_auth0"

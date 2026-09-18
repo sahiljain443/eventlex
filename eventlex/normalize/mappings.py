@@ -11,7 +11,7 @@ files through here so the two can never disagree about what a file says.
 Files live in one directory, named ``EVENTLEX_MAPPINGS_DIR``, one file per asset::
 
     okta.example.yaml:
-        asset_id: splunk:okta
+        asset_id: splunk:idp_okta
         dispatch_key: eventType
         activity_map:
           user.session.start: {class_key: authentication.session_start, confidence: 0.95}
@@ -88,7 +88,7 @@ def load_mapping_files(directory: Path | None = None) -> list[dict[str, Any]]:
 
 
 def load_mapping(asset_id: str, directory: Path | None = None) -> dict[str, Any]:
-    """The mapping document for ``asset_id`` (e.g. ``"splunk:okta"``). Raises ``KeyError`` when no
+    """The mapping document for ``asset_id`` (e.g. ``"splunk:idp_okta"``). Raises ``KeyError`` when no
     file resolves to that asset — callers that want a floor mapping instead fall back on their own
     default (see :mod:`eventlex.normalize.derive`)."""
     for doc in load_mapping_files(directory):
