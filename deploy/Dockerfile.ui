@@ -1,5 +1,5 @@
 # eventlex review UI, served by nginx with the API proxied under the same origin.
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /ui
 COPY ui/package*.json ./
 RUN npm ci
