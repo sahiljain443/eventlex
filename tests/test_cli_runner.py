@@ -80,3 +80,42 @@ def test_cli_routes_to_actions(monkeypatch) -> None:
         "resolved_by": "a@example.com",
     }
     assert seen[2] == ("bootstrap", None)
+
+
+def test_cli_find_migrations_ini_honours_env_and_fallbacks(monkeypatch, tmp_path) -> None:
+    custom = tmp_path / "alembic.ini"
+    custom.write_text("[alembic]\n", encoding="utf-8")
+    monkeypatch.setenv("EVENTLEX_ALEMBIC_INI", str(custom))
+    assert cli._find_migrations_ini() == str(custom)
+
+    monkeypatch.delenv("EVENTLEX_ALEMBIC_INI", raising=False)
+    monkeypatch.setattr(cli, "MIGRATIONS_INI", tmp_path / "missing1" / "alembic.ini")
+    packaged = tmp_path / "packaged" / "alembic.ini"
+    packaged.parent.mkdir()
+    packaged.write_text("[alembic]\n", encoding="utf-8")
+    monkeypatch.setattr(cli, "_PACKAGED_MIGRATIONS_INI", packaged)
+    assert cli._find_migrations_ini() == str(packaged)
+
+
+def test_cli_api_serve_refuses_none_mode_on_non_loopback_host(monkeypatch) -> None:
+    monkeypatch.setenv("EVENTLEX_AUTH_MODE", "none")
+    monkeypatch.delenv("EVENTLEX_API_BIND", raising=False)
+    with pytest.raises(RuntimeError, match="loopback"):
+        cli.main(["api", "serve", "--host", "0.0.0.0"])  # noqa: S104 — testing the exact refusal guard
+
+
+def test_cli_proposals_list_queries_open_proposals(monkeypatch, capsys) -> None:
+    async def fake_list(lane, asset_id, limit):
+        return [{"proposal_id": "p1", "review_lane": lane, "asset_id": asset_id, "limit": limit}]
+
+    monkeypatch.setattr(cli, "_list_proposals", fake_list)
+    assert cli.main(["proposals", "list", "--lane", "mapping", "--asset", "postgres_json:idp_okta"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out == [
+        {
+            "proposal_id": "p1",
+            "review_lane": "mapping",
+            "asset_id": "postgres_json:idp_okta",
+            "limit": 50,
+        }
+    ]

@@ -109,7 +109,7 @@ type Application = {
 type AppService = {
   service_id: string; name: string; repo: string | null; repo_url: string | null;
   group_name: string | null; tier: string | null; owner: string | null;
-  contacts: { slack?: string; jira?: string; department?: string } | null;
+  contacts: { chat?: string; tracker?: string; slack?: string; jira?: string; department?: string } | null;
   lifecycle: string | null; compliance: string[] | null;
   source_patterns: string[] | null;
   live_source: { source_pattern?: string; events_24h?: number } | null;
@@ -381,8 +381,8 @@ function FlagEvidence({ p }: { p: Proposal }) {
   if (p.proposal_type === "outcome_low") {
     return (
       <div className="rq-drift">
-        <span className="rq-drift-cell">rules using <b>{pl.rules_using ?? "?"}</b></span>
-        <span className="rq-drift-cell">detect runs <b>{pl.total_runs ?? "?"}</b></span>
+        <span className="rq-drift-cell">consumers using <b>{pl.consumers_using ?? pl.rules_using ?? "?"}</b></span>
+        <span className="rq-drift-cell">consumer runs <b>{pl.total_runs ?? "?"}</b></span>
         <span className="rq-drift-cell">window <b>{pl.window_days ?? 14}d</b></span>
       </div>
     );
@@ -570,9 +570,13 @@ function ApplicationRow({ app, open, onToggle }: { app: Application; open: boole
                         <td className="text-sm">{sv.tier ?? <span className="t-muted">—</span>}</td>
                         <td className="text-sm">{sv.owner ?? <span className="t-muted">—</span>}</td>
                         <td className="text-sm">
-                          {sv.contacts?.slack ? <code className="rq-code">#{sv.contacts.slack}</code> : <span className="t-muted">—</span>}
+                          {(() => {
+                            const chat = sv.contacts?.chat ?? sv.contacts?.slack;
+                            if (!chat) return <span className="t-muted">—</span>;
+                            return <code className="rq-code">{chat.startsWith("#") ? chat : `#${chat}`}</code>;
+                          })()}
                         </td>
-                        <td className="text-sm">{sv.contacts?.jira ?? <span className="t-muted">—</span>}</td>
+                        <td className="text-sm">{sv.contacts?.tracker ?? sv.contacts?.jira ?? <span className="t-muted">—</span>}</td>
                         <td className="text-sm">
                           {(sv.source_patterns ?? []).length > 0 ? (
                             <>
@@ -629,12 +633,11 @@ function KnowledgeCard({ q }: { q: { data?: Knowledge; error?: unknown; isLoadin
       ) : (
         <>
           <div className="rq-hint">
-            The ontology imports from the organization's own sources of record;
-            every mapping it publishes carries its citation. To move a source
-            forward, run
-            <code> scripts/refresh-knowledge.py</code>, review the diff, then
-            re-run the import — you review what changed upstream, not a model's
-            guess.
+            The ontology imports cited vendor and internal reference facts;
+            every mapping it publishes carries its citation and is probed live
+            before publishing. After updating the YAML files in your knowledge
+            directory, review the diff and run{" "}
+            <code>eventlex discovery knowledge_import</code>.
           </div>
           <div className="onto-scroll">
             <table className="table">

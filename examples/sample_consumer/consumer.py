@@ -41,8 +41,10 @@ def generate(ctx: dict, asset_id: str, needs: dict) -> dict:
     parts = []
     for field, values in values_by_field.items():
         exprs = [adapter.shape_expr(field, v) for v in values]
-        parts.append(" OR ".join(e for e in exprs if e))
-    fragment = " ".join(f"({p})" for p in parts if p)
+        disj = adapter.or_expr(*exprs)
+        if disj:
+            parts.append(disj)
+    fragment = adapter.and_expr(*parts)
     columns = sorted(set(needs["fields"]) | {"actor_user", "src_ip"})
     where = (
         " AND ".join(f"e.activity IN ({', '.join(repr(v) for v in vs)})" for vs in values_by_field.values())
@@ -59,35 +61,41 @@ def generate(ctx: dict, asset_id: str, needs: dict) -> dict:
 
 async def main(request: str, asset_id: str) -> None:
     configure_from_env()
-    ctx = await resolver.ontology_context([asset_id])
-    if not ctx:
-        print(f"the ontology knows nothing about {asset_id} yet — publish some bindings first")
-        return
-    catalog = await resolver.load_class_catalog()
-    needs = resolver.leg_needs({"intent": request}, catalog)
-    print("=== 1. what the request needs ===")
-    print({"classes": sorted(needs["classes"]), "fields": sorted(needs["fields"])})
+    try:
+        ctx = await resolver.ontology_context([asset_id])
+        asset = (ctx or {}).get("assets", {}).get(asset_id)
+        if not ctx or not asset or (not asset["event_bindings"] and not asset["field_bindings"]):
+            print(
+                f"the ontology has no published bindings for {asset_id} yet — "
+                "run `eventlex discovery knowledge_import` and approve proposals first"
+            )
+            return
+        catalog = await resolver.load_class_catalog()
+        needs = resolver.leg_needs({"intent": request}, catalog)
+        print("=== 1. what the request needs ===")
+        print({"classes": sorted(needs["classes"]), "fields": sorted(needs["fields"])})
 
-    print("\n=== 1b. the knowledge block a model would read ===")
-    print(resolver.disambiguation_block(ctx))
+        print("\n=== 1b. the knowledge block a model would read ===")
+        print(resolver.disambiguation_block(ctx))
 
-    artifact = generate(ctx, asset_id, needs)
-    print("=== 2. generated artifact ===")
-    for k, v in artifact.items():
-        print(f"{k}: {v}")
+        artifact = generate(ctx, asset_id, needs)
+        print("=== 2. generated artifact ===")
+        for k, v in artifact.items():
+            print(f"{k}: {v}")
 
-    print("\n=== 3. advisory notes ===")
-    for note in resolver.advisory_field_check(artifact, ctx) or ["(none)"]:
-        print("-", note)
+        print("\n=== 3. advisory notes ===")
+        for note in resolver.advisory_field_check(artifact, ctx) or ["(none)"]:
+            print("-", note)
 
-    used = resolver.bindings_used(artifact, ctx)
-    consumer_id = hashlib.sha1(request.encode()).hexdigest()[:12]  # noqa: S324 — an id, not security
-    pin = await resolver.pin_consumer("sample_consumer", consumer_id, "1", ctx, used)
-    print("\n=== 4. pin ===")
-    print(pin)
-    print("bindings used:", [u["fact"] for u in used])
-    print("drift flags:", await resolver.drift_for_consumer("sample_consumer", consumer_id) or "(none)")
-    await db.close_pool()
+        used = resolver.bindings_used(artifact, ctx)
+        consumer_id = hashlib.sha1(request.encode()).hexdigest()[:12]  # noqa: S324 — an id, not security
+        pin = await resolver.pin_consumer("sample_consumer", consumer_id, "1", ctx, used)
+        print("\n=== 4. pin ===")
+        print(pin)
+        print("bindings used:", [u["fact"] for u in used])
+        print("drift flags:", await resolver.drift_for_consumer("sample_consumer", consumer_id) or "(none)")
+    finally:
+        await db.close_pool()
 
 
 if __name__ == "__main__":

@@ -774,8 +774,8 @@ classes:
   - class_key: data_access.bulk_export
     category: data_access
     description: >-
-      A bulk or cross-tenant data export — mailing lists, customer search exports, pay stubs,
-      vendor records, bulk order retrieval, or repository archives.
+      A bulk or cross-tenant data export — mailing lists, customer search exports, HR records,
+      vendor directories, or repository archives.
     risk_tier: high
     ocsf_class_uid: 6003
     ocsf_activity_id: 5

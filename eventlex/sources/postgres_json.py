@@ -120,6 +120,17 @@ class PostgresJsonAdapter(BaseAdapter):
             return ""
         return json.dumps({"and": parts}) if len(parts) > 1 else json.dumps(parts[0])
 
+    def or_expr(self, *exprs: str | None) -> str:
+        parts = [json.loads(e) for e in exprs if e]
+        if not parts:
+            return ""
+        return json.dumps({"or": parts}) if len(parts) > 1 else json.dumps(parts[0])
+
+    def compared_values(self, fragment: str, field: str) -> list[str]:
+        from eventlex.resolver.fragments import postgres_json_compared_values
+
+        return sorted(postgres_json_compared_values(fragment, field))
+
     def _where(self, expr: str | None, args: list[Any]) -> str:
         """Translate an expression document into a WHERE fragment with positional params."""
         if not expr:
@@ -130,6 +141,8 @@ class PostgresJsonAdapter(BaseAdapter):
     def _node(self, node: dict[str, Any], args: list[Any]) -> str:
         if "and" in node:
             return "(" + " AND ".join(self._node(n, args) for n in node["and"]) + ")"
+        if "or" in node:
+            return "(" + " OR ".join(self._node(n, args) for n in node["or"]) + ")"
         if "eq" in node:
             path, value = node["eq"]
             col = _path_sql(path)

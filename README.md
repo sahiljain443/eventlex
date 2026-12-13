@@ -44,8 +44,12 @@ git clone https://github.com/sahiljain443/eventlex.git && cd eventlex
 docker compose -f deploy/docker-compose.yml up --build
 # UI: http://localhost:8088  (API key: demo-admin-key)   API: http://localhost:8080
 docker compose -f deploy/docker-compose.yml exec api eventlex discovery knowledge_import
+# Approve proposals in the UI (or via `eventlex proposals list` / `resolve`), then run the sample consumer:
+docker compose -f deploy/docker-compose.yml exec api \
+  python examples/sample_consumer/consumer.py "MFA factor changes from a new country" postgres_json:idp_okta
 ```
 
+For local/non-Docker configuration, copy [`.env.example`](.env.example) to `.env`.
 Then read [the guide](docs/guide/01-concepts.md): concepts → quickstart → connecting your sources →
 choosing a model → bootstrapping knowledge → running discovery → the docket → consuming the ontology
 → extending the catalog → operating → security → limitations → beyond security.

@@ -1,9 +1,8 @@
 """Tests for the eventlex REST API (eventlex.api.*).
 
-Ported from the original dashboard integration's ontology API tests (job health, /ontology/status,
-/ontology/graph, verdict 409s) plus coverage for what is new in the standalone port: the RBAC floor
-on every route, the auth-mode contract (apikey here; none's loopback-only refusal), the open
-/health probe, and the on-demand discovery job registry.
+Covers job health, /ontology/status, /ontology/graph, verdict 409 semantics, the RBAC floor on
+every route, the auth-mode contract (apikey and none's loopback-only refusal), the open /health
+probe, UUID path validation, error sanitisation, and the on-demand discovery job registry.
 
 ``eventlex.db`` functions are monkeypatched directly (see tests/test_lifecycle.py's FakeConn/pool
 pattern for the lower-level primitives this API sits on top of) — nothing here touches a real
@@ -44,7 +43,7 @@ def client(monkeypatch):
     return TestClient(create_app(), raise_server_exceptions=False)
 
 
-# ────────────── ontology automation status (ported) ──────────────────────────
+# ────────────── ontology automation status ───────────────────────────────────
 
 
 def test_ontology_job_health_states():
@@ -113,12 +112,7 @@ def test_ontology_status_endpoint_shapes_rows(client):
     assert jobs["profile"]["state"] == "never"
 
 
-# ────────────── ontology landing-page graph (ported; response shape adapted) ─
-#
-# Shape changes from the source this test also documents: `required_prefix` -> `selector`
-# (telemetry_assets has no required_prefix column here); classes carry `crosswalks` (from
-# event_classes.external_refs->'crosswalks') instead of a `legacy_taxonomy_category` column /
-# top-level `legacy_crosswalk` map, neither of which exist in this schema.
+# ────────────── ontology landing-page graph ──────────────────────────────────
 
 
 def test_ontology_graph_endpoint_published_only_one_payload(client):
@@ -215,8 +209,6 @@ def test_ontology_graph_endpoint_published_only_one_payload(client):
     assert "actor_user" in body["canonical_fields"]
     assert "actor_user" in body["identity_fields"]
     assert body["classes"][0]["crosswalks"] == {"vendor_x": "credential_leak"}
-    assert "legacy_crosswalk" not in body
-    assert "legacy_taxonomy_category" not in body["classes"][0]
 
     # published-only everywhere, and discovered-only assets excluded unless published on
     binding_sql = [
@@ -227,7 +219,7 @@ def test_ontology_graph_endpoint_published_only_one_payload(client):
     assert "registry_status <> 'discovered'" in asset_sql
 
 
-# ────────────── ontology verdicts: outcomes that are not a plain apply (ported) ───────────────
+# ────────────── ontology verdicts: outcomes that are not a plain apply ───────
 
 
 def _verdict_result(**over):
@@ -379,3 +371,25 @@ def test_discovery_run_rejects_an_unknown_kind(client):
 def test_discovery_job_status_404s_for_an_unknown_job(client):
     resp = client.get(f"/ontology/discovery/jobs/{uuid.uuid4()}", headers=_bearer(VIEWER_KEY))
     assert resp.status_code == 404
+
+
+# ────────────── API hardening: invalid UUIDs and sanitised 500s ──────────────
+
+
+def test_retire_and_edit_binding_reject_invalid_uuid_with_422(client):
+    r1 = client.post("/ontology/bindings/event_bindings/not-a-uuid/retire", headers=_bearer(ADMIN_KEY))
+    assert r1.status_code == 422
+    r2 = client.patch(
+        "/ontology/bindings/field_bindings/not-a-uuid",
+        json={"confidence": 0.9},
+        headers=_bearer(ADMIN_KEY),
+    )
+    assert r2.status_code == 422
+
+
+def test_unhandled_server_error_does_not_leak_exception_details(client):
+    with patch.object(db, "fetch", AsyncMock(side_effect=RuntimeError("secret-db-dsn"))):
+        resp = client.get("/ontology/assets", headers=_bearer(VIEWER_KEY))
+    assert resp.status_code == 500
+    assert resp.json() == {"detail": "internal server error"}
+    assert "secret-db-dsn" not in resp.text

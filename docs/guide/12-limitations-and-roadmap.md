@@ -27,8 +27,8 @@ Be clear-eyed about what ships.
 - **Discriminator heuristic** can pick the wrong field on scopes that mix unrelated record families;
   family splitting mitigates, humans review, and `profile_notes` records what was chosen.
 - **Scale envelope.** Designed for dozens–hundreds of assets, tens of classes, thousands of bindings.
-  Caps (`CENSUS_MAX_NEW_ASSETS_PER_RUN`, `PROFILE_MAX_ASSETS_PER_RUN`, `MAX_REVERIFY_ASSETS_PER_RUN`)
-  are environment variables.
+  Caps (`EVENTLEX_CENSUS_MAX_NEW_ASSETS_PER_RUN`, `EVENTLEX_PROFILE_MAX_ASSETS_PER_RUN`,
+  `EVENTLEX_REVERIFY_MAX_ASSETS`) are environment variables.
 - **Measurements grow daily.** `binding_measurements` / `asset_measurements` are append-only; prune
   with a retention job (roadmap: built-in retention setting).
 - **Splunk Cloud** needs your egress IP on the management-port allowlist; the census may skip

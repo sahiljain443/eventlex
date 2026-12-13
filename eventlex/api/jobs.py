@@ -15,6 +15,7 @@ survives a process restart — jobs live only in this process's memory, capped a
 from __future__ import annotations
 
 import asyncio
+import os
 import uuid
 from collections import OrderedDict
 from datetime import UTC, datetime
@@ -57,8 +58,11 @@ async def _record(job_id: str, **fields: Any) -> None:
 
 async def _run(job_id: str, kind: str, event: dict[str, Any]) -> None:
     from eventlex.discovery.runner import run_action
+    from eventlex.sources import configure_from_env, registered
 
     try:
+        if not registered() and os.environ.get("EVENTLEX_SOURCES"):
+            configure_from_env()
         result = await run_action(kind, event)
         await _record(job_id, status="complete", result=result, finished_at=_now())
     except Exception as e:  # noqa: BLE001 — the job's own record carries its failure

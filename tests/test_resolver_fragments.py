@@ -18,6 +18,7 @@ from eventlex.resolver.fragments import (
     compared_values,
     datadog_compared_values,
     generic_compared_values,
+    postgres_json_compared_values,
     splunk_compared_values,
     sql_compared_literals,
 )
@@ -179,3 +180,18 @@ def test_compared_values_registered_adapter_with_no_opinion_falls_back_to_builti
     register_adapter(_SilentAdapter())
     # "silent" carries no builtin dialect parser either → generic fallback still finds it.
     assert compared_values("silent", "data.type=s", "data.type") == {"s"}
+
+
+# ── postgres_json_compared_values ────────────────────────────────────────────
+
+
+def test_postgres_json_extracts_nested_and_or_eq_values():
+    frag = '{"or": [{"eq": ["eventType", "user.session.start"]}, {"eq": ["eventType", "user.bogus"]}]}'
+    assert postgres_json_compared_values(frag, "eventType") == {"user.session.start", "user.bogus"}
+    assert postgres_json_compared_values(frag, "other") == set()
+    assert compared_values("postgres_json", frag, "eventType") == {"user.session.start", "user.bogus"}
+
+
+def test_postgres_json_handles_concatenated_json_and_drops_globs():
+    frag = '({"eq": ["eventType", "user.mfa.factor.update"]} OR {"eq": ["eventType", "user.*"]})'
+    assert postgres_json_compared_values(frag, "eventType") == {"user.mfa.factor.update"}

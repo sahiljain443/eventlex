@@ -76,12 +76,21 @@ async def get_pool() -> asyncpg.Pool:
 
 
 async def close_pool() -> None:
-    """Close the pool (tests, CLI exit)."""
+    """Close the pool (tests, CLI exit). Safe when called after an earlier event loop closed."""
     global _pool, _pool_loop
-    if _pool is not None:
-        await _pool.close()
+    pool, loop = _pool, _pool_loop
     _pool = None
     _pool_loop = None
+    if pool is None:
+        return
+    try:
+        current_loop = asyncio.get_running_loop()
+    except RuntimeError:
+        current_loop = None
+    if loop is current_loop and loop is not None and not loop.is_closed():
+        await pool.close()
+    elif loop is not None and not loop.is_closed():
+        pool.terminate()
 
 
 async def fetch(query: str, *args: Any, timeout: float | None = None) -> list[asyncpg.Record]:  # noqa: ASYNC109

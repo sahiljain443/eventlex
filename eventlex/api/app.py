@@ -1,18 +1,19 @@
 """The eventlex REST API — a FastAPI app factory.
 
 ``eventlex api serve`` (eventlex.cli) runs ``uvicorn eventlex.api.app:create_app --factory``.
-Every route is mounted under the same paths the original dashboard integration used, so porting a
-UI onto this service is mechanical.
+Routes are mounted under ``/ontology/*``, ``/registry/*``, ``/health``, and ``/me``.
 """
 
 from __future__ import annotations
 
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from eventlex import db
 from eventlex.api import (
     routes_assets,
     routes_bindings,
@@ -23,6 +24,7 @@ from eventlex.api import (
 )
 from eventlex.api.auth import CurrentUser, assert_safe_to_start, get_current_user
 from eventlex.logging import get_logger
+from eventlex.sources import configure_from_env, registered
 
 log = get_logger(__name__)
 
@@ -55,14 +57,12 @@ class JsonServerErrors:
 
         try:
             await self.app(scope, receive, _send)
-        except Exception as exc:
+        except Exception:
             if started:
                 # Mid-stream failure: headers already sent, nothing sane to emit.
                 raise
             log.exception("unhandled error", extra={"action": f"{scope.get('method')} {scope.get('path')}"})
-            response = JSONResponse(
-                {"detail": f"internal error: {type(exc).__name__}: {exc}"}, status_code=500
-            )
+            response = JSONResponse({"detail": "internal server error"}, status_code=500)
             await response(scope, receive, send)
 
 
@@ -71,10 +71,23 @@ def _cors_origins() -> list[str]:
     return [o.strip() for o in raw.split(",") if o.strip()]
 
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    if not registered() and os.environ.get("EVENTLEX_SOURCES"):
+        try:
+            configure_from_env()
+        except Exception as e:  # noqa: BLE001 — keep read-only API/UI available if one source is misconfigured
+            log.warning("source adapter setup failed at startup", extra={"error": f"{type(e).__name__}: {e}"})
+    try:
+        yield
+    finally:
+        await db.close_pool()
+
+
 def create_app() -> FastAPI:
     assert_safe_to_start()
 
-    app = FastAPI(title="eventlex API", version="0.1.0")
+    app = FastAPI(title="eventlex API", version="0.1.0", lifespan=_lifespan)
 
     @app.get("/health")
     async def health() -> dict[str, str]:

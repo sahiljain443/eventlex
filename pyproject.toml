@@ -51,6 +51,9 @@ Issues = "https://github.com/sahiljain443/eventlex/issues"
 [tool.hatch.build.targets.wheel]
 packages = ["eventlex"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"migrations" = "eventlex/_migrations"
+
 [tool.ruff]
 line-length = 110
 target-version = "py312"
@@ -71,4 +74,5 @@ ignore = ["E501", "S101"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]

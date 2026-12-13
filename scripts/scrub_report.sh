@@ -45,7 +45,7 @@ fail=0
   echo "## Manual review checklist"
   echo
   echo "- [ ] Prompts, UI labels, README/guide pages, migration docstrings and test fixtures read for paraphrased internal references."
-  echo "- [ ] No file outside the port map (\`git ls-files\` reviewed)."
+  echo "- [ ] All tracked files reviewed (\`git ls-files\`) for unintended artifacts."
   echo "- [ ] Remote is the intended repository only."
 } > "$out"
 echo "wrote $out"

@@ -88,7 +88,8 @@ const LIFECYCLE = [
 ];
 
 const PROVENANCE_BADGE: Record<string, string> = {
-  imported_ocsf_yaml: "info",
+  imported_mapping: "info",
+  imported_knowledge: "info",
   analyst: "success",
   discovery_llm: "neutral",
 };
@@ -132,7 +133,7 @@ function ProfileNotes({ a }: { a: Asset }) {
     items.push({ kind: "warn", text: `The last sample's event mix differed from the previous sweep's (shape field ${n.composition_shift.field ?? "?"}, distance ${n.composition_shift.distance ?? "?"}). Field coverage was recorded but not judged for drift.` });
   }
   if (typeof n.analyst_notes === "string" && n.analyst_notes.trim()) {
-    items.push({ kind: "info", text: `How to read this source (analyst notes, shown to the rule compiler): ${n.analyst_notes}` });
+    items.push({ kind: "info", text: `How to read this source (analyst notes, shown to downstream consumers): ${n.analyst_notes}` });
   }
   if (Array.isArray(n.known_gaps) && n.known_gaps.length > 0) {
     items.push({ kind: "info", text: `Known gaps (verified absent at the source): ${n.known_gaps.join(", ")}.` });
@@ -175,11 +176,14 @@ function AssetControls({ a, vocab, onSaved }: { a: Asset; vocab: Vocab; onSaved:
       api(`/ontology/assets/${encodeURIComponent(a.asset_id)}`, { method: "PATCH", body: JSON.stringify(body) }),
     onSuccess: onSaved,
   });
-  // Manual profiling is the one trigger with a real use here: after approving
-  // new categories for this source, get its next profile tonight, not next week.
+  // Manual profiling triggers an immediate on-demand profile_asset job so
+  // analysts can re-scan right after approving new categories for a source.
   const profileNow = useMutation({
     mutationFn: () =>
-      api(`/ontology/assets/${encodeURIComponent(a.asset_id)}/profile`, { method: "POST" }),
+      api("/ontology/discovery/run", {
+        method: "POST",
+        body: JSON.stringify({ kind: "profile_asset", asset_id: a.asset_id }),
+      }),
     onSuccess: onSaved,
   });
 
@@ -229,13 +233,13 @@ function AssetControls({ a, vocab, onSaved }: { a: Asset; vocab: Vocab; onSaved:
           {profileNow.isPending ? "Starting…" : profileNow.isSuccess ? "Profile started ✓" : "Profile this source now"}
         </button>
         <button className={disabled ? "ghost" : "ghost danger"} disabled={save.isPending}
-                title={disabled ? "Re-enable: the asset becomes eligible for profiling, re-verification and compile knowledge again" : "Disable: hides the asset from the compiler and stops profiling/re-verification; bindings are kept"}
+                title={disabled ? "Re-enable: the asset becomes eligible for profiling, re-verification and consumer resolution again" : "Disable: hides the asset from consumers and stops profiling/re-verification; bindings are kept"}
                 onClick={() => save.mutate({ registry_status: disabled ? "registered" : "disabled" })}>
           {disabled ? "Enable asset" : "Disable asset"}
         </button>
       </div>
       <label className="text-sm" style={{ display: "block", marginTop: 12 }}>
-        <div className="field-label">How to read this source (shown to the rule compiler as verified knowledge)</div>
+        <div className="field-label">How to read this source (shown to downstream consumers as verified knowledge)</div>
         <textarea rows={3} style={{ width: "100%" }} value={notes} maxLength={2000} onChange={(e) => setNotes(e.target.value)}
                   placeholder="Facts no single mapping can express — e.g. which IP field is a load balancer rather than the client, where the real client IP lives, how tenants are encoded in paths." />
       </label>
@@ -312,7 +316,7 @@ function AddMapping({ assetId, vocab, onAdded }: { assetId: string; vocab: Vocab
                 <option value="">asset-wide</option>
                 {vocab.class_keys.map((c) => <option key={c} value={c}>{c}</option>)}
               </select></label>
-            <label className="text-sm"><div className="field-label">Read caveat (optional, shown to the compiler)</div>
+            <label className="text-sm"><div className="field-label">Read caveat (optional, shown to consumers)</div>
               <input value={form.caveat ?? ""} onChange={set("caveat")} placeholder="e.g. load-balancer address, not the client" style={{ minWidth: 300 }} /></label>
           </>
         )}

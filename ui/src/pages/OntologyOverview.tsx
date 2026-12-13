@@ -4,8 +4,8 @@
  * The canonical model is the hub; behaviour categories ring it as arcs; every
  * event class is a node on the next ring with its own branch; every telemetry
  * source sits on the outer ring with a straight spoke to each behaviour it can
- * see. Published bindings only (GET /ontology/graph) — this is what the
- * compiler can lean on today. Everything still in flight (the review docket,
+ * see. Published bindings only (GET /ontology/graph) — this is what downstream
+ * consumers can lean on today. Everything still in flight (the review docket,
  * catalogs, knowledge sources, admin controls) lives on the sub-page
  * /review.
  *
@@ -37,8 +37,11 @@ const fmtConf = (v: number | string | null | undefined) => {
 
 /** First crosswalk name on a class, generically labelled by its key
  * (e.g. "vendor-catalog: Suspicious Login") rather than naming a platform. */
-function firstCrosswalk(refs: { crosswalks?: Record<string, string> } | null | undefined): string | null {
-  const entries = refs?.crosswalks ? Object.entries(refs.crosswalks) : [];
+function firstCrosswalk(
+  cls: { crosswalks?: Record<string, string> | null; external_refs?: { crosswalks?: Record<string, string> } | null } | null | undefined,
+): string | null {
+  const map = cls?.crosswalks ?? cls?.external_refs?.crosswalks;
+  const entries = map ? Object.entries(map) : [];
   if (entries.length === 0) return null;
   const [label, name] = entries[0];
   return `${label}: ${name}`;
@@ -86,7 +89,7 @@ function Wheel({ g, L }: { g: OntologyGraph; L: WheelLayout }) {
     return lines.filter(Boolean).join("\n");
   };
   const classTip = (c: WheelLayout["classes"][number]) => {
-    const xwalk = firstCrosswalk(c.cls.external_refs);
+    const xwalk = firstCrosswalk(c.cls);
     const head = c.key + (c.cls.risk_tier ? `  [risk ${c.cls.risk_tier}]` : "  [seeded, no tier]") + (xwalk ? `  crosswalk: ${xwalk}` : "");
     const seen = c.assets.length ? `seen on: ${c.assets.map((x) => `${shortAsset(x.asset_id)} (${x.n})`).join(", ")}` : "not observed on any source yet";
     const gaps = c.gapAssets.length ? `stated gap on: ${c.gapAssets.map((x) => shortAsset(x ?? "no registered scope")).join(", ")}` : "";
@@ -213,7 +216,7 @@ function Wheel({ g, L }: { g: OntologyGraph; L: WheelLayout }) {
 }
 
 /* ---------- one hub per canonical field ---------- */
-function FieldStar({ s }: { s: Star }) {
+function FieldStar({ s, realms }: { s: Star; realms: Map<string, string | null> }) {
   const two = s.field.length > 11 && s.field.includes("_");
   const [head, tail] = two ? [s.field.slice(0, s.field.lastIndexOf("_") + 1), s.field.slice(s.field.lastIndexOf("_") + 1)] : [s.field, ""];
   return (
@@ -233,7 +236,7 @@ function FieldStar({ s }: { s: Star }) {
             `${lf.asset_id} · ${s.field}`,
             ...lf.all.map((b) => `${b.source_path}${fmtConf(b.confidence)}${b.class_key ? `  [only for ${b.class_key}]` : ""}\n   via ${b.provenance}${b.caveat ? `\n   CAVEAT: ${b.caveat}` : ""}`),
           ].join("\n");
-          const color = realmColor(/* realm lives on the asset; leaves carry it through the graph assets */ undefined);
+          const color = realmColor(realms.get(lf.asset_id));
           return (
             <g key={lf.asset_id} className="ow-leaf-g">
               <line className="ow-branch" x1={lf.hx} y1={lf.hy} x2={lf.x} y2={lf.y} />
@@ -273,6 +276,10 @@ export default function OntologyOverview() {
 
   const L = useMemo(() => (graph.data ? layoutWheel(graph.data) : null), [graph.data]);
   const stars = useMemo(() => (graph.data ? layoutStars(graph.data) : null), [graph.data]);
+  const realms = useMemo(
+    () => new Map((graph.data?.assets ?? []).map((a) => [a.asset_id, a.identity_realm])),
+    [graph.data],
+  );
 
   const g = graph.data;
   const awaiting = summary.data?.awaiting_review ?? 0;
@@ -285,7 +292,7 @@ export default function OntologyOverview() {
     <div>
       <PageHeader
         title="Ontology"
-        subtitle="What eventlex can name in each source, drawn as hub and spoke: the canonical model at the centre, behaviours around it, and every telemetry source on the outer ring with a spoke to each behaviour it can see. Published knowledge only — this is what the compiler leans on."
+        subtitle="What eventlex can name in each source, drawn as hub and spoke: the canonical model at the centre, behaviours around it, and every telemetry source on the outer ring with a spoke to each behaviour it can see. Published knowledge only — this is what downstream consumers lean on."
         actions={<Link className="ghost" to="/review">Review &amp; configuration →</Link>}
       />
       {graph.error != null && <ErrorBanner error={graph.error} />}
@@ -343,7 +350,7 @@ export default function OntologyOverview() {
         )}
         {stars && stars.stars.length > 0 && (
           <>
-            <div className="onto-stars">{stars.stars.map((s) => <FieldStar key={s.field} s={s} />)}</div>
+            <div className="onto-stars">{stars.stars.map((s) => <FieldStar key={s.field} s={s} realms={realms} />)}</div>
             {stars.singles.length > 0 && (
               <p className="t-muted text-sm" style={{ padding: "0 16px 14px", margin: 0 }}>
                 Single-source fields (no star): {stars.singles.map((x) => `${x.field} ← ${shortAsset(x.asset_id)}: ${x.path}`).join("; ")}
