@@ -110,6 +110,16 @@ class BaseAdapter(ABC):
         otherwise an unexpressible value silently degrades to the remaining operands."""
         return " ".join(e for e in exprs if e).strip()
 
+    def or_expr(self, *exprs: str | None) -> str:
+        """Combine expressions as a disjunction; the default wraps ``OR`` in parentheses, which
+        both Splunk's search language and Datadog's log query language accept."""
+        parts = [e for e in exprs if e]
+        if not parts:
+            return ""
+        if len(parts) == 1:
+            return parts[0]
+        return "(" + " OR ".join(parts) + ")"
+
     # ── inventory + sampling ────────────────────────────────────────────────
     @abstractmethod
     def census(self, window_h: int = CENSUS_WINDOW_H) -> list[Asset]:

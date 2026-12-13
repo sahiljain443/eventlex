@@ -28,6 +28,7 @@ who did a mutation.
 # injection idiom, not the mutable-default-argument bug B008 exists to catch.
 from __future__ import annotations
 
+import asyncio
 import hmac
 import os
 from dataclasses import dataclass
@@ -72,18 +73,18 @@ def is_loopback_bind(host: str) -> bool:
         return False
 
 
-def assert_safe_to_start() -> None:
+def assert_safe_to_start(bind: str | None = None) -> None:
     """Raise when ``EVENTLEX_AUTH_MODE=none`` is about to serve on a non-loopback bind address.
 
-    Called from :func:`eventlex.api.app.create_app` — the one place that knows both the auth mode
-    and the intended bind address (``EVENTLEX_API_BIND``) before uvicorn ever accepts a socket.
+    Called from :func:`eventlex.api.app.create_app` (and :mod:`eventlex.cli`) — before uvicorn
+    ever accepts a socket.
     """
     if auth_mode() != "none":
         return
-    bind = os.environ.get("EVENTLEX_API_BIND", "127.0.0.1")
-    if not is_loopback_bind(bind):
+    effective_bind = bind if bind is not None else os.environ.get("EVENTLEX_API_BIND", "127.0.0.1")
+    if not is_loopback_bind(effective_bind):
         raise RuntimeError(
-            f"EVENTLEX_AUTH_MODE=none refuses to start bound to {bind!r}: with no authentication "
+            f"EVENTLEX_AUTH_MODE=none refuses to start bound to {effective_bind!r}: with no authentication "
             "every request is an admin. Bind to a loopback address (the default, 127.0.0.1) or "
             "set EVENTLEX_AUTH_MODE=apikey or oidc."
         )
@@ -135,10 +136,8 @@ def _jwks_client(jwks_url: str) -> PyJWKClient:
     return PyJWKClient(jwks_url)
 
 
-def _discover_jwks_url(issuer: str) -> str:
-    explicit = os.environ.get("EVENTLEX_OIDC_JWKS_URL")
-    if explicit:
-        return explicit
+@lru_cache(maxsize=4)
+def _discover_jwks_url_from_issuer(issuer: str) -> str:
     import httpx
 
     resp = httpx.get(f"{issuer.rstrip('/')}/.well-known/openid-configuration", timeout=10.0)
@@ -147,6 +146,13 @@ def _discover_jwks_url(issuer: str) -> str:
     if not jwks_uri:
         raise RuntimeError(f"OIDC discovery document at {issuer!r} has no jwks_uri")
     return jwks_uri
+
+
+def _discover_jwks_url(issuer: str) -> str:
+    explicit = os.environ.get("EVENTLEX_OIDC_JWKS_URL")
+    if explicit:
+        return explicit
+    return _discover_jwks_url_from_issuer(issuer)
 
 
 def _oidc_user(request: Request) -> CurrentUser:
@@ -192,7 +198,7 @@ async def get_current_user(request: Request) -> CurrentUser:
     if mode == "apikey":
         return _apikey_user(request)
     if mode == "oidc":
-        return _oidc_user(request)
+        return await asyncio.to_thread(_oidc_user, request)
     raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, f"unknown EVENTLEX_AUTH_MODE {mode!r}")
 
 

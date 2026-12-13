@@ -19,6 +19,9 @@ def test_expressions_are_json_documents() -> None:
     assert json.loads(a.family_expr("f1")) == {"family": "f1"}
     combined = json.loads(a.and_expr(a.family_expr("f1"), None, a.shape_expr("a", "b")))
     assert combined == {"and": [{"family": "f1"}, {"eq": ["a", "b"]}]}
+    disj = a.or_expr(a.shape_expr("a", "b"), a.shape_expr("a", "c"))
+    assert json.loads(disj) == {"or": [{"eq": ["a", "b"]}, {"eq": ["a", "c"]}]}
+    assert a.compared_values(disj, "a") == ["b", "c"]
     assert a.shape_expr("arr[].x", "v") is None
     assert a.shape_expr("data.type", 'x" OR 1=1') is None
     assert _path_sql("a.b") == "raw #>> '{a,b}'" and _path_sql("a b") is None

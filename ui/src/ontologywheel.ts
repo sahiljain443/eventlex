@@ -19,7 +19,8 @@ export type GraphAsset = {
 };
 export type GraphClass = {
   class_key: string; category: string; risk_tier: string | null;
-  external_refs: { crosswalks?: Record<string, string> } | null;
+  crosswalks?: Record<string, string> | null;
+  external_refs?: { crosswalks?: Record<string, string> } | null;
   description: string; seeded: boolean;
 };
 export type GraphEventBinding = {
@@ -403,7 +404,7 @@ export function layoutStars(g: OntologyGraph): { stars: Star[]; singles: { field
       else { anchor = "end"; lx = p.x - 9; ly = p.y - 6; }
       return {
         asset_id: aid, primary, all: list,
-        isKnowledge: primary.provenance !== "imported_ocsf_yaml",
+        isKnowledge: primary.provenance !== "imported_mapping",
         hasCaveat: list.some((b) => !!b.caveat), scoped: scoped.length,
         angle, x: p.x, y: p.y, hx: h.x, hy: h.y, anchor, lx, ly,
       };

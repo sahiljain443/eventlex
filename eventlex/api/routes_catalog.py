@@ -119,10 +119,12 @@ async def graph(user: CurrentUser = Depends(require_role("viewer"))) -> dict[str
     )
     gaps = await db.fetch(
         """
-        SELECT a.asset_id, g->>'concept' AS concept, g->>'reason' AS reason
+        SELECT a.asset_id,
+               COALESCE(g->>'concept', g->>'source_key', 'coverage_gap') AS concept,
+               COALESCE(g->>'reason', g->>'summary') AS reason
           FROM ontology.telemetry_assets a,
                jsonb_array_elements(COALESCE(a.profile_notes->'knowledge_gaps', '[]'::jsonb)) g
-      ORDER BY a.asset_id, g->>'concept'
+      ORDER BY a.asset_id, COALESCE(g->>'concept', g->>'source_key', 'coverage_gap')
         """
     )
     classes_out = []
@@ -160,23 +162,30 @@ async def knowledge(user: CurrentUser = Depends(require_role("viewer"))) -> dict
                ks.revision, ks.fetched_at, ks.last_imported_at, ks.facts, ks.notes,
                (SELECT count(*) FROM ontology.event_bindings b
                  WHERE b.status = 'published'
-                   AND b.evidence->'refs'->'source_keys' ? ks.source_key) AS event_bindings,
+                   AND (b.evidence->'refs'->>'source_key' = ks.source_key
+                        OR COALESCE(b.evidence->'refs'->'source_keys', '[]'::jsonb) ? ks.source_key)) AS event_bindings,
                (SELECT count(*) FROM ontology.field_bindings b
                  WHERE b.status = 'published'
-                   AND b.evidence->'refs'->'source_keys' ? ks.source_key) AS field_bindings,
+                   AND (b.evidence->'refs'->>'source_key' = ks.source_key
+                        OR COALESCE(b.evidence->'refs'->'source_keys', '[]'::jsonb) ? ks.source_key)) AS field_bindings,
                (SELECT count(*) FROM ontology.event_classes c
-                 WHERE c.external_refs->'source_keys' ? ks.source_key) AS event_classes
+                 WHERE COALESCE(c.external_refs->'source_keys', '[]'::jsonb) ? ks.source_key) AS event_classes
           FROM ontology.knowledge_sources ks
       ORDER BY (ks.status = 'active') DESC, ks.source_key
         """
     )
     gaps = await db.fetch(
         """
-        SELECT a.asset_id, g->>'concept' AS concept, g->>'reason' AS reason,
-               g->'source_keys' AS source_keys
+        SELECT a.asset_id,
+               COALESCE(g->>'concept', g->>'source_key', 'coverage_gap') AS concept,
+               COALESCE(g->>'reason', g->>'summary') AS reason,
+               COALESCE(
+                   g->'source_keys',
+                   CASE WHEN g ? 'source_key' THEN jsonb_build_array(g->>'source_key') ELSE '[]'::jsonb END
+               ) AS source_keys
           FROM ontology.telemetry_assets a,
                jsonb_array_elements(COALESCE(a.profile_notes->'knowledge_gaps', '[]'::jsonb)) g
-      ORDER BY a.asset_id, g->>'concept'
+      ORDER BY a.asset_id, COALESCE(g->>'concept', g->>'source_key', 'coverage_gap')
         """
     )
     unregistered = await db.fetch(

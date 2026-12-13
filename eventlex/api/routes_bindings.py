@@ -38,6 +38,13 @@ def _binding_table(table: str) -> str:
     return table
 
 
+def _parse_uuid(raw: str, label: str) -> uuid.UUID:
+    try:
+        return uuid.UUID(raw)
+    except ValueError as e:
+        raise HTTPException(422, f"{label} must be a UUID") from e
+
+
 @router.post("/ontology/bindings/{table}/{binding_id}/retire")
 async def retire_binding_route(
     table: str,
@@ -47,9 +54,10 @@ async def retire_binding_route(
     user: CurrentUser = Depends(require_role("admin")),
 ) -> dict[str, Any]:
     table = _binding_table(table)
+    bid = _parse_uuid(binding_id, "binding_id")
     before = await db.fetchrow(
         f"SELECT asset_id, status, provenance FROM ontology.{table} WHERE binding_id = $1::uuid",  # noqa: S608 — table validated against a fixed allowlist above
-        binding_id,
+        bid,
     )
     if not before:
         raise HTTPException(404, "unknown binding")
@@ -61,7 +69,7 @@ async def retire_binding_route(
             release = ReleaseHandle(
                 conn, f"{ANALYST_SESSION_SUMMARY} ({user.email})", user.email, session=True
             )
-            ok = await retire_binding(conn, release, table, uuid.UUID(binding_id), user.email, payload.reason)
+            ok = await retire_binding(conn, release, table, bid, user.email, payload.reason)
     if not ok:
         raise HTTPException(409, "binding was not published (changed underneath you)")
     await audit(
@@ -85,6 +93,7 @@ async def edit_binding_route(
     user: CurrentUser = Depends(require_role("admin")),
 ) -> dict[str, Any]:
     table = _binding_table(table)
+    bid = _parse_uuid(binding_id, "binding_id")
     sent = payload.model_fields_set
     kwargs: dict[str, Any] = {}
     if "value_format" in sent:
@@ -113,7 +122,7 @@ async def edit_binding_route(
                 conn, f"{ANALYST_SESSION_SUMMARY} ({user.email})", user.email, session=True
             )
             try:
-                result = await edit_binding(conn, release, table, uuid.UUID(binding_id), user.email, **kwargs)
+                result = await edit_binding(conn, release, table, bid, user.email, **kwargs)
             except ValueError as e:
                 raise HTTPException(422, str(e)) from e
     if result is None:
@@ -197,10 +206,7 @@ async def revoke_identity_link_route(
     payload: OntologyBindingRetire = Body(default=OntologyBindingRetire()),
     user: CurrentUser = Depends(require_role("admin")),
 ) -> dict[str, Any]:
-    try:
-        lid = uuid.UUID(link_id)
-    except ValueError as e:
-        raise HTTPException(422, "link_id must be a UUID") from e
+    lid = _parse_uuid(link_id, "link_id")
     before = await db.fetchrow(
         "SELECT from_asset_id, from_canonical_field, to_asset_id, to_canonical_field, status "
         "FROM ontology.identity_key_bindings WHERE link_id = $1",

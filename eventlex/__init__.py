@@ -12,4 +12,20 @@ The package is organised as:
 - ``eventlex.api``        FastAPI service exposing the review docket and admin surface
 """
 
+from __future__ import annotations
+
+import importlib
+from typing import Any
+
 __version__ = "0.1.0.dev0"
+
+_SUBMODULES = ("core", "db", "discovery", "llm", "normalize", "resolver", "sources")
+
+
+def __getattr__(name: str) -> Any:
+    if name in _SUBMODULES:
+        return importlib.import_module(f"eventlex.{name}")
+    raise AttributeError(f"module 'eventlex' has no attribute {name!r}")
+
+
+__all__ = ["__version__", *_SUBMODULES]

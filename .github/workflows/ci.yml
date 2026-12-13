@@ -42,6 +42,16 @@ jobs:
           eventlex db downgrade base && eventlex db upgrade
       - name: Tests
         run: pytest -q
+      - name: Demo CLI smoke test
+        env:
+          EVENTLEX_SOURCES: postgres_json
+          EVENTLEX_PGJSON_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/eventlex
+        run: |
+          eventlex bootstrap
+          eventlex demo load --rows 300
+          eventlex discovery census
+          eventlex discovery knowledge_import
+          eventlex proposals list --asset postgres_json:idp_okta --limit 5
       - name: Scrub check (generic patterns)
         run: scripts/scrub_check.sh
   ui:

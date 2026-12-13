@@ -26,26 +26,32 @@ ex discovery reverify                    # nothing has drifted yet
 ```
 
 In the UI: **Review** shows the docket. Under the default `structural` policy the imported facts are
-waiting for you — approve a few for `postgres_json:idp_okta`. **Overview** now draws them on the wheel.
+waiting for you — approve a few for `postgres_json:idp_okta` (or inspect and approve them from the CLI
+with `ex proposals list --asset postgres_json:idp_okta` and `ex proposals resolve --verdict approve --by you@example.com <id>`).
+**Overview** now draws them on the wheel.
 
-Then break something and watch drift appear:
-
-```bash
-docker compose -f deploy/docker-compose.yml exec db psql -U eventlex -c \
-  "UPDATE demo.events SET raw = raw - 'client' WHERE source_name = 'idp_okta' AND event_time > now() - interval '2 days'"
-ex discovery reverify
-```
-
-The next sweep measures coverage of `client.ipAddress` collapsing against its baseline; after two
-sweeps a **drift** proposal appears in the docket and every consumer pin that used the binding is
-stamped.
-
-Finally, run the sample consumer to see what an application gets:
+Run the sample consumer to see what an application gets — and pin it to the published release:
 
 ```bash
 docker compose -f deploy/docker-compose.yml exec api \
   python examples/sample_consumer/consumer.py "MFA factor changes from a new country" postgres_json:idp_okta
 ```
+
+Then break something and watch drift appear (targeting `idp_okta` explicitly so you do not have to
+wait for the 24-hour re-verification cadence; two consecutive drifted sweeps cross `STREAK_TO_FLAG`):
+
+```bash
+docker compose -f deploy/docker-compose.yml exec db psql -U eventlex -c \
+  "UPDATE demo.events SET raw = raw - 'client' WHERE source_name = 'idp_okta' AND event_time > now() - interval '2 days'"
+ex discovery reverify --json '{"asset_id":"postgres_json:idp_okta"}'   # sweep 1 -> asset enters suspect mode
+ex discovery reverify --json '{"asset_id":"postgres_json:idp_okta"}'   # sweep 2 -> drift proposal raised + consumer pin stamped
+```
+
+Re-run the sample consumer (or check **Review → Drift** in the UI): `drift flags` now reports the
+drifted pin and the docket holds a `reverify_drift` proposal with **Keep mapping / Retire mapping**.
+
+To run the background interval scheduler alongside the API and UI, start compose with
+`docker compose -f deploy/docker-compose.yml --profile scheduler up -d`.
 
 ## Manual path
 

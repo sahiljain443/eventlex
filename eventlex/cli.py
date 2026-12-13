@@ -4,6 +4,7 @@
     eventlex db current | downgrade REV
     eventlex bootstrap                     seed realms + class catalog, sync scope registry, import mappings
     eventlex discovery <action> [--json]   census | profile | reverify | feedback | knowledge_import | ...
+    eventlex proposals list [--lane L] [--asset A] [--limit N]
     eventlex proposals resolve --verdict approve|reject|keep|retire --by EMAIL ID [ID ...]
     eventlex repairs <action> [--json]     retier_open_proposals | inspect_proposals | reopen_hollow_approvals
     eventlex api serve [--host] [--port]   run the REST API (pip install eventlex[api])
@@ -22,6 +23,17 @@ import sys
 from pathlib import Path
 
 MIGRATIONS_INI = Path(__file__).resolve().parent.parent / "migrations" / "alembic.ini"
+_PACKAGED_MIGRATIONS_INI = Path(__file__).resolve().parent / "_migrations" / "alembic.ini"
+
+
+def _find_migrations_ini() -> str:
+    explicit = os.environ.get("EVENTLEX_ALEMBIC_INI")
+    if explicit:
+        return explicit
+    for candidate in (MIGRATIONS_INI, _PACKAGED_MIGRATIONS_INI, Path.cwd() / "migrations" / "alembic.ini"):
+        if candidate.is_file():
+            return str(candidate)
+    return str(MIGRATIONS_INI)
 
 
 def _alembic(*args: str) -> int:
@@ -30,7 +42,7 @@ def _alembic(*args: str) -> int:
     except ImportError:
         print("alembic is not installed: pip install 'eventlex[migrations]'", file=sys.stderr)
         return 2
-    ini = os.environ.get("EVENTLEX_ALEMBIC_INI", str(MIGRATIONS_INI))
+    ini = _find_migrations_ini()
     alembic_main(argv=["-c", ini, *args])
     return 0
 
@@ -41,14 +53,48 @@ def _print(result: object) -> None:
     print(dumps(result, indent=2))
 
 
+async def _run_with_pool_cleanup(coro):
+    from eventlex import db
+
+    try:
+        return await coro
+    finally:
+        await db.close_pool()
+
+
 def _run_action(name: str, payload: str | None) -> int:
     from eventlex.discovery.runner import run_action
     from eventlex.sources import configure_from_env
 
     configure_from_env()
     event = json.loads(payload) if payload else {}
-    _print(asyncio.run(run_action(name, event)))
+    _print(asyncio.run(_run_with_pool_cleanup(run_action(name, event))))
     return 0
+
+
+async def _list_proposals(lane: str | None, asset_id: str | None, limit: int) -> list[dict[str, object]]:
+    from eventlex import db
+
+    clauses = ["status IN ('pending_validation', 'validated', 'pending_review')"]
+    args: list[object] = []
+    if lane:
+        args.append(lane)
+        clauses.append(f"review_lane = ${len(args)}")
+    if asset_id:
+        args.append(asset_id)
+        clauses.append(f"asset_id = ${len(args)}")
+    args.append(limit)
+    rows = await db.fetch(
+        f"""
+        SELECT proposal_id, review_lane, proposal_type, asset_id, confidence, status, rationale
+          FROM ontology.change_proposals
+         WHERE {" AND ".join(clauses)}
+      ORDER BY created_at DESC
+         LIMIT ${len(args)}
+        """,  # noqa: S608 — fixed filter clauses with bound parameters
+        *args,
+    )
+    return [dict(r) for r in rows]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -86,6 +132,10 @@ def main(argv: list[str] | None = None) -> int:
     disc.add_argument("--json", dest="payload", help="event payload as JSON")
 
     prop = sub.add_parser("proposals", help="analyst verdicts").add_subparsers(dest="prop_cmd", required=True)
+    plist = prop.add_parser("list", help="list open proposals awaiting review")
+    plist.add_argument("--lane", help="filter by review lane (mapping, drift, conflict, concept, ...)")
+    plist.add_argument("--asset", dest="asset_id", help="filter by asset_id (e.g. postgres_json:idp_okta)")
+    plist.add_argument("--limit", type=int, default=50, help="maximum rows to return (default 50)")
     res = prop.add_parser("resolve")
     res.add_argument("--verdict", required=True, choices=["approve", "reject", "keep", "retire"])
     res.add_argument("--by", required=True, help="who is deciding (email)")
@@ -127,6 +177,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "discovery":
         return _run_action(args.action, args.payload)
     if args.cmd == "proposals":
+        if args.prop_cmd == "list":
+            _print(asyncio.run(_run_with_pool_cleanup(_list_proposals(args.lane, args.asset_id, args.limit))))
+            return 0
         return _run_action(
             "resolve_proposals",
             json.dumps({"proposal_ids": args.ids, "verdict": args.verdict, "resolved_by": args.by}),
@@ -139,12 +192,16 @@ def main(argv: list[str] | None = None) -> int:
         except ImportError:
             print("uvicorn is not installed: pip install 'eventlex[api]'", file=sys.stderr)
             return 2
+        from eventlex.api.auth import assert_safe_to_start
+
+        os.environ["EVENTLEX_API_BIND"] = args.host
+        assert_safe_to_start(args.host)
         uvicorn.run("eventlex.api.app:create_app", factory=True, host=args.host, port=args.port)
         return 0
     if args.cmd == "demo":
         from eventlex.demo import load_demo_data
 
-        _print(asyncio.run(load_demo_data(rows=args.rows)))
+        _print(asyncio.run(_run_with_pool_cleanup(load_demo_data(rows=args.rows))))
         return 0
     parser.print_help()
     return 1

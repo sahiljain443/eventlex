@@ -20,7 +20,7 @@ from eventlex.llm.base import (
 
 class AnthropicProvider(LLMProvider):
     name = "anthropic"
-    DEFAULT_MODEL = "claude-sonnet-5"
+    DEFAULT_MODEL = "claude-sonnet-4-6"
 
     def __init__(
         self,

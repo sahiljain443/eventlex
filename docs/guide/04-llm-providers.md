@@ -14,7 +14,7 @@ validation, publication, drift — is deterministic. You can run the whole loop 
 # Anthropic API
 export EVENTLEX_LLM_PROVIDER=anthropic
 export ANTHROPIC_API_KEY=...
-export EVENTLEX_LLM_MODEL=claude-sonnet-5            # default
+export EVENTLEX_LLM_MODEL=claude-sonnet-4-6          # default
 
 # Bedrock (model id or inference-profile ARN that accepts the Anthropic Messages body)
 export EVENTLEX_LLM_PROVIDER=bedrock

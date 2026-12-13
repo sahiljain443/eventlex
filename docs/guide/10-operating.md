@@ -33,7 +33,7 @@
 | `EVENTLEX_API_CORS_ORIGINS` | allowed browser origins (empty = none) |
 | `EVENTLEX_TRUST_PROXY` | honour `X-Forwarded-For` for audit client addresses |
 | `EVENTLEX_RESOLVER_DISAMBIGUATION` / `_VALIDATION` / `_SOURCE_SELECTION` | resolver facets (default on) |
-| `EVENTLEX_CENSUS_MAX_NEW_ASSETS_PER_RUN`, `EVENTLEX_PROFILE_MAX_ASSETS_PER_RUN`, `EVENTLEX_PROFILE_PRIORITY_PER_RUN`, `EVENTLEX_PROFILE_REPROFILE_AFTER_DAYS`, `EVENTLEX_PROFILE_CONCURRENCY`, `EVENTLEX_REVERIFY_MAX_ASSETS` | caps (chapter 6) |
+| `EVENTLEX_CENSUS_MAX_NEW_ASSETS_PER_RUN`, `EVENTLEX_PROFILE_MAX_ASSETS_PER_RUN`, `EVENTLEX_PROFILE_PRIORITY_PER_RUN`, `EVENTLEX_REPROFILE_AFTER_DAYS`, `EVENTLEX_PROFILE_CONCURRENCY`, `EVENTLEX_REVERIFY_MAX_ASSETS` | caps (chapter 6) |
 | `EVENTLEX_NORMALIZER_BINDINGS_ENABLED` | let `eventlex.normalize` prefer published bindings over mapping files |
 | `LOG_LEVEL` | logger level |
 
@@ -46,6 +46,35 @@
 
 Roles: **viewer** reads everything; **analyst** issues verdicts; **admin** edits assets, bindings,
 identity links, and triggers jobs. Every mutation lands in `ontology.audit_log`.
+
+## REST API route table
+
+| method & path | min role | purpose |
+|---|---|---|
+| `GET /health` | public | liveness probe |
+| `GET /me` | `viewer` | current authenticated identity and role |
+| `GET /ontology/graph` | `viewer` | published assets, classes, bindings, identity links, and gaps for the map |
+| `GET /ontology/classes` | `viewer` | event class catalog with published binding counts |
+| `GET /ontology/knowledge` | `viewer` | imported knowledge sources, stated gaps, and unbound classes |
+| `GET /ontology/vocab` | `viewer` | fixed vocabularies (canonical fields, value formats, realms, sensitivities, risk tiers) |
+| `GET /ontology/assets` | `viewer` | list telemetry assets (filterable by `source`, `registry_status`, `identity_realm`) |
+| `GET /ontology/assets/{asset_id}` | `viewer` | asset metadata and `profile_notes` |
+| `PATCH /ontology/assets/{asset_id}` | `admin` | update sensitivity, realm, priority, status, or analyst notes |
+| `POST /ontology/assets/{asset_id}/profile` | `admin` | queue an asset for priority profiling on the next scheduled run |
+| `GET /ontology/assets/{asset_id}/bindings` | `viewer` | event bindings, field bindings, and identity joins for an asset |
+| `POST /ontology/assets/{asset_id}/bindings` | `admin` | manually publish an event or field binding |
+| `PATCH /ontology/bindings/{table}/{binding_id}` | `admin` | edit a published binding's value format, class, or confidence |
+| `POST /ontology/bindings/{table}/{binding_id}/retire` | `admin` | deprecate a published binding |
+| `GET /ontology/identity-links` | `viewer` | list cross-asset identity joins |
+| `POST /ontology/identity-links` | `admin` | publish a cross-asset identity join |
+| `POST /ontology/identity-links/{link_id}/revoke` | `admin` | revoke a published identity join |
+| `GET /ontology/proposals` / `.../summary` | `viewer` | list proposals (filterable by `lane`/`status`) and docket lane counts |
+| `POST /ontology/proposals/{proposal_id}/{verdict}` | `analyst` | issue `approve`, `reject`, `keep`, or `retire` verdict |
+| `GET /ontology/status` / `.../releases` | `viewer` | discovery job health and ontology release history |
+| `POST /ontology/discovery/run` | `admin` | start an on-demand discovery action (`census`, `profile_asset`, `knowledge_import`, …) |
+| `GET /ontology/discovery/jobs/{job_id}` | `viewer` | poll status of an on-demand discovery job |
+| `GET /ontology/applications` / `.../{app_id}` / `.../services/lookup` | `viewer` | application inventory and log-source ownership lookup |
+| `GET /registry/scopes` | `viewer` | configured scopes across registered adapters |
 
 ## Migrations and upgrades
 

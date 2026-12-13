@@ -26,7 +26,7 @@ deployments use cron, a Kubernetes CronJob or a state machine. The `profile` act
 In order: the scope registry is synced; identity-realm assets due by cadence; assets an analyst asked
 for (`POST /ontology/assets/{id}/profile` sets `profile_requested_at`); then by `profile_priority`.
 Caps: `EVENTLEX_PROFILE_MAX_ASSETS_PER_RUN` (default 8), `EVENTLEX_PROFILE_PRIORITY_PER_RUN` (1),
-`EVENTLEX_PROFILE_REPROFILE_AFTER_DAYS` (7), `EVENTLEX_PROFILE_CONCURRENCY` (3).
+`EVENTLEX_REPROFILE_AFTER_DAYS` (7), `EVENTLEX_PROFILE_CONCURRENCY` (3).
 
 ## What a profile run does to one asset
 

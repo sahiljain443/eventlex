@@ -60,6 +60,7 @@ services:
 
   scheduler:
     <<: *app
+    profiles: ["scheduler"]
     command: ["/app/deploy/scheduler/run.sh"]
     depends_on:
       migrate:
