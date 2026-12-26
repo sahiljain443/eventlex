@@ -1,0 +1,516 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1780 1540" width="1780" height="1540" role="img" aria-label="Ontology hub-and-spoke wheel">
+<style>:root { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --axis:#c3c2b7; --ring:rgba(11,11,11,0.10);
+  --critical:#d03b3b; --high:#ec835a; --medium:#fab219; --low:#0ca30c; }
+@media (prefers-color-scheme: dark) { :root { --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781; --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,0.10); } }
+text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.ring { fill:none; stroke:var(--grid); stroke-width:1; }
+.hub { fill:var(--ink); }
+.hublbl { fill:var(--surface); font-size:11.5px; font-weight:600; }
+.catarc { fill:none; stroke:var(--axis); stroke-width:11; stroke-linecap:butt; }
+.catlbl { font-size:11.5px; font-weight:650; fill:var(--ink); paint-order:stroke; stroke:var(--surface); stroke-width:3px; stroke-linejoin:round; }
+.branch { stroke:var(--grid); stroke-width:1; }
+.hub-branch { stroke:var(--axis); }
+.branch.unbound { stroke-dasharray:2 3; }
+.cls { stroke-width:1.6; }
+.cls.unbound { stroke-dasharray:2 2; }
+.clslbl { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; fill:var(--ink); paint-order:stroke; stroke:var(--surface); stroke-width:3px; stroke-linejoin:round; }
+.clslbl.unbound { fill:var(--muted); }
+.spoke { stroke-opacity:0.42; stroke-linecap:round; }
+.spoke.gap { stroke-dasharray:5 4; stroke-opacity:0.8; }
+.ident { fill:none; stroke:var(--axis); stroke-width:1.6; stroke-dasharray:6 4; }
+.ast { stroke:var(--surface); stroke-width:2; }
+.ast.unbound { fill-opacity:0.35; }
+.astlbl { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; font-weight:600; fill:var(--ink); paint-order:stroke; stroke:var(--surface); stroke-width:3px; stroke-linejoin:round; }
+.astlbl .muted { font-weight:400; fill:var(--muted); }
+.astlbl.unbound { fill:var(--ink2); }
+.small { font-size:11.5px; fill:var(--muted); }</style>
+<rect width="1780" height="1540" rx="18" fill="var(--surface)" stroke="var(--ring)" stroke-width="2"/>
+<circle class="ring" cx="890.0" cy="770.0" r="168"/>
+<circle class="ring" cx="890.0" cy="770.0" r="430"/>
+<circle class="ring" cx="890.0" cy="770.0" r="600"/>
+<line class="g spoke gap" data-n="E:splunk:cloudtrail|cloud.console_login" data-tip="splunk:cloudtrail → cloud.console_login
+eventName IN (&quot;ConsoleLogin&quot;)" x1="893.6" y1="170.0" x2="1162.5" y2="437.4" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:cloudtrail|authentication.token_grant" data-tip="splunk:cloudtrail → authentication.token_grant
+eventName IN (&quot;AssumeRole&quot;)" x1="893.6" y1="170.0" x2="486.8" y2="919.3" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:cloudtrail|cloud.data_access" data-tip="splunk:cloudtrail → cloud.data_access
+eventName IN (&quot;GetSecretValue&quot;)" x1="893.6" y1="170.0" x2="1214.1" y2="487.5" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:cloudtrail|account_change.credential_issued" data-tip="splunk:cloudtrail → account_change.credential_issued
+eventName IN (&quot;CreateAccessKey&quot;)" x1="893.6" y1="170.0" x2="554.3" y2="501.3" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:cloudtrail|cloud.audit_tamper" data-tip="splunk:cloudtrail → cloud.audit_tamper
+eventName IN (&quot;DeleteTrail&quot;, &quot;StopLogging&quot;)" x1="893.6" y1="170.0" x2="1133.8" y2="415.8" style="stroke:var(--muted);stroke-width:1.5"/>
+<line class="g spoke gap" data-n="E:splunk:cloudtrail|authorization.permission_change" data-tip="splunk:cloudtrail → authorization.permission_change
+eventName IN (&quot;PutBucketPolicy&quot;, &quot;AttachUserPolicy&quot;)" x1="893.6" y1="170.0" x2="839.7" y2="342.9" style="stroke:var(--muted);stroke-width:1.5"/>
+<line class="g spoke gap" data-n="E:splunk:cloudtrail|account_change.user_lifecycle" data-tip="splunk:cloudtrail → account_change.user_lifecycle
+eventName IN (&quot;CreateUser&quot;)" x1="893.6" y1="170.0" x2="661.3" y2="405.9" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_auth0|authentication.logon_success" data-tip="splunk:idp_auth0 → authentication.logon_success
+data.type IN (&quot;s&quot;)" x1="290.0" y1="764.9" x2="475.7" y2="885.1" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_auth0|authentication.logon_failure" data-tip="splunk:idp_auth0 → authentication.logon_failure
+data.type IN (&quot;f&quot;, &quot;fp&quot;, &quot;fu&quot;)" x1="290.0" y1="764.9" x2="536.5" y2="1014.8" style="stroke:var(--muted);stroke-width:1.9"/>
+<line class="g spoke gap" data-n="E:splunk:idp_auth0|authentication.token_grant" data-tip="splunk:idp_auth0 → authentication.token_grant
+data.type IN (&quot;seacft&quot;)" x1="290.0" y1="764.9" x2="486.8" y2="919.3" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_auth0|application.api_operation" data-tip="splunk:idp_auth0 → application.api_operation
+data.type IN (&quot;sapi&quot;, &quot;fapi&quot;)" x1="290.0" y1="764.9" x2="1027.9" y2="362.7" style="stroke:var(--muted);stroke-width:1.5"/>
+<line class="g spoke gap" data-n="E:splunk:idp_auth0|authentication.session_end" data-tip="splunk:idp_auth0 → authentication.session_end
+data.type IN (&quot;slo&quot;)" x1="290.0" y1="764.9" x2="462.3" y2="814.4" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_auth0|account_change.password_change" data-tip="splunk:idp_auth0 → account_change.password_change
+data.type IN (&quot;scp&quot;, &quot;fcp&quot;)" x1="290.0" y1="764.9" x2="603.8" y2="449.1" style="stroke:var(--muted);stroke-width:1.5"/>
+<line class="g spoke gap" data-n="E:splunk:idp_auth0|authentication.mfa_challenge" data-tip="splunk:idp_auth0 → authentication.mfa_challenge
+data.type IN (&quot;gd_auth_succeed&quot;, &quot;gd_auth_failed&quot;)" x1="290.0" y1="764.9" x2="467.5" y2="850.0" style="stroke:var(--muted);stroke-width:1.5"/>
+<line class="g spoke gap" data-n="E:splunk:idp_auth0|authentication.mfa_enrollment" data-tip="splunk:idp_auth0 → authentication.mfa_enrollment
+data.type IN (&quot;gd_enrollment_complete&quot;)" x1="290.0" y1="764.9" x2="517.3" y2="984.4" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_auth0|account_change.account_lock" data-tip="splunk:idp_auth0 → account_change.account_lock
+data.type IN (&quot;limit_wc&quot;)" x1="290.0" y1="764.9" x2="692.5" y2="388.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_auth0|authentication.credential_leak" data-tip="splunk:idp_auth0 → authentication.credential_leak
+data.type IN (&quot;pwd_leak&quot;)" x1="290.0" y1="764.9" x2="698.0" y2="1154.8" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_okta|authentication.session_start" data-tip="splunk:idp_okta → authentication.session_start
+eventType IN (&quot;user.session.start&quot;)" x1="323.2" y1="573.3" x2="460.1" y2="778.5" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_okta|authentication.session_end" data-tip="splunk:idp_okta → authentication.session_end
+eventType IN (&quot;user.session.end&quot;)" x1="323.2" y1="573.3" x2="462.3" y2="814.4" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_okta|authentication.mfa_challenge" data-tip="splunk:idp_okta → authentication.mfa_challenge
+eventType IN (&quot;user.authentication.auth_via_mfa&quot;)" x1="323.2" y1="573.3" x2="467.5" y2="850.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_okta|account_change.mfa_factor_change" data-tip="splunk:idp_okta → account_change.mfa_factor_change
+eventType IN (&quot;user.mfa.factor.update&quot;)" x1="323.2" y1="573.3" x2="474.1" y2="660.9" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_okta|authentication.mfa_unenrollment" data-tip="splunk:idp_okta → authentication.mfa_unenrollment
+eventType IN (&quot;user.mfa.factor.deactivate&quot;)" x1="323.2" y1="573.3" x2="608.4" y2="1095.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_okta|account_change.password_change" data-tip="splunk:idp_okta → account_change.password_change
+eventType IN (&quot;user.account.update_password&quot;)" x1="323.2" y1="573.3" x2="603.8" y2="449.1" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_okta|account_change.account_lock" data-tip="splunk:idp_okta → account_change.account_lock
+eventType IN (&quot;user.account.lock&quot;)" x1="323.2" y1="573.3" x2="692.5" y2="388.0" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_okta|account_change.account_unlock" data-tip="splunk:idp_okta → account_change.account_unlock
+eventType IN (&quot;user.account.unlock&quot;)" x1="323.2" y1="573.3" x2="533.0" y2="530.3" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_okta|authorization.permission_change" data-tip="splunk:idp_okta → authorization.permission_change
+eventType IN (&quot;user.account.privilege.grant&quot;)" x1="323.2" y1="573.3" x2="839.7" y2="342.9" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_okta|authorization.access_grant" data-tip="splunk:idp_okta → authorization.access_grant
+eventType IN (&quot;group.user_membership.add&quot;)" x1="323.2" y1="573.3" x2="769.3" y2="357.3" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_okta|authentication.token_grant" data-tip="splunk:idp_okta → authentication.token_grant
+eventType IN (&quot;app.oauth2.token.grant&quot;)" x1="323.2" y1="573.3" x2="486.8" y2="919.3" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_okta|authentication.logon_success" data-tip="splunk:idp_okta → authentication.logon_success
+eventType IN (&quot;policy.evaluate_sign_on&quot;)" x1="323.2" y1="573.3" x2="475.7" y2="885.1" style="stroke:var(--muted);stroke-width:1.2"/>
+<line class="g spoke gap" data-n="E:splunk:idp_okta|account_change.credential_issued" data-tip="splunk:idp_okta → account_change.credential_issued
+eventType IN (&quot;system.api_token.create&quot;)" x1="323.2" y1="573.3" x2="554.3" y2="501.3" style="stroke:var(--muted);stroke-width:1.2"/>
+<path class="g catarc" data-n="K:authentication" data-tip="Authentication — 14 classes · 17 bound values · seen on 3 assets" d="M821.4,923.3 A168,168 0 0 1 722.0,766.3"/>
+<text class="catlbl g" x="758.2" y="853.4" dy="0.35em" text-anchor="start" transform="rotate(-32.3 758.2 853.4)" data-n="K:authentication">Authentication</text>
+<line class="g branch hub-branch" data-n="K:authentication" x1="859.6" y1="789.2" x2="753.1" y2="856.6"/>
+<path class="g catarc" data-n="K:account_change" data-tip="Account change — 12 classes · 10 bound values · seen on 3 assets" d="M723.4,748.1 A168,168 0 0 1 819.2,617.7"/>
+<text class="catlbl g" x="764.2" y="677.7" dy="0.35em" text-anchor="start" transform="rotate(36.3 764.2 677.7)" data-n="K:account_change">Account change</text>
+<line class="g branch hub-branch" data-n="K:account_change" x1="861.0" y1="748.7" x2="759.4" y2="674.1"/>
+<path class="g catarc" data-n="K:authorization" data-tip="Authorization — 5 classes · 4 bound values · seen on 2 assets" d="M836.1,610.9 A168,168 0 0 1 905.4,602.7"/>
+<text class="catlbl g" x="871.8" y="615.1" dy="0.35em" text-anchor="start" transform="rotate(83.3 871.8 615.1)" data-n="K:authorization">Authorization</text>
+<line class="g branch hub-branch" data-n="K:authorization" x1="885.8" y1="734.2" x2="871.1" y2="609.1"/>
+<path class="g catarc" data-n="K:application" data-tip="Application — 3 classes · 2 bound values · seen on 1 assets" d="M923.5,605.4 A168,168 0 0 1 963.4,618.9"/>
+<text class="catlbl g" x="940.0" y="622.2" dy="0.35em" text-anchor="end" transform="rotate(-71.3 940.0 622.2)" data-n="K:application">Application</text>
+<line class="g branch hub-branch" data-n="K:application" x1="901.5" y1="735.9" x2="942.0" y2="616.6"/>
+<path class="g catarc" data-n="K:cloud" data-tip="Cloud — 4 classes · 4 bound values · seen on 1 assets" d="M979.4,627.7 A168,168 0 0 1 1021.2,665.0"/>
+<text class="catlbl g" x="993.8" y="653.6" dy="0.35em" text-anchor="end" transform="rotate(-48.3 993.8 653.6)" data-n="K:cloud">Cloud</text>
+<line class="g branch hub-branch" data-n="K:cloud" x1="914.0" y1="743.1" x2="997.8" y2="649.1"/>
+<path class="g catarc" data-n="K:source_code" data-tip="Source code — 2 classes · 0 bound values · seen on 0 assets" d="M1031.8,679.9 A168,168 0 0 1 1044.8,704.8"/>
+<text class="catlbl g" x="1028.2" y="697.6" dy="0.35em" text-anchor="end" transform="rotate(-27.6 1028.2 697.6)" data-n="K:source_code">Source code</text>
+<line class="g branch hub-branch" data-n="K:source_code" x1="921.9" y1="753.3" x2="1033.5" y2="694.8"/>
+<path class="g catarc" data-n="K:network" data-tip="Network — 2 classes · 0 bound values · seen on 0 assets" d="M1051.0,722.0 A168,168 0 0 1 1056.7,749.5"/>
+<text class="catlbl g" x="1042.7" y="738.0" dy="0.35em" text-anchor="end" transform="rotate(-11.8 1042.7 738.0)" data-n="K:network">Network</text>
+<line class="g branch hub-branch" data-n="K:network" x1="925.2" y1="762.6" x2="1048.6" y2="736.8"/>
+<path class="g catarc" data-n="K:endpoint" data-tip="Endpoint — 2 classes · 0 bound values · seen on 0 assets" d="M1058.0,767.7 A168,168 0 0 1 1056.0,795.7"/>
+<text class="catlbl g" x="1045.6" y="780.9" dy="0.35em" text-anchor="end" transform="rotate(4.0 1045.6 780.9)" data-n="K:endpoint">Endpoint</text>
+<line class="g branch hub-branch" data-n="K:endpoint" x1="925.9" y1="772.5" x2="1051.6" y2="781.3"/>
+<path class="g catarc" data-n="K:device" data-tip="Device — 2 classes · 0 bound values · seen on 0 assets" d="M1052.2,813.6 A168,168 0 0 1 1042.7,840.0"/>
+<text class="catlbl g" x="1036.7" y="822.9" dy="0.35em" text-anchor="end" transform="rotate(19.8 1036.7 822.9)" data-n="K:device">Device</text>
+<line class="g branch hub-branch" data-n="K:device" x1="923.9" y1="782.2" x2="1042.4" y2="825.0"/>
+<path class="g catarc" data-n="K:data_access" data-tip="Data access — 3 classes · 0 bound values · seen on 0 assets" d="M1034.2,856.2 A168,168 0 0 1 1008.3,889.3"/>
+<text class="catlbl g" x="1012.8" y="866.2" dy="0.35em" text-anchor="end" transform="rotate(38.1 1012.8 866.2)" data-n="K:data_access">Data access</text>
+<line class="g branch hub-branch" data-n="K:data_access" x1="918.3" y1="792.2" x2="1017.5" y2="869.9"/>
+<path class="g catarc" data-n="K:financial" data-tip="Financial — 3 classes · 0 bound values · seen on 0 assets" d="M994.6,901.5 A168,168 0 0 1 958.6,923.3"/>
+<text class="catlbl g" x="971.1" y="903.3" dy="0.35em" text-anchor="end" transform="rotate(58.7 971.1 903.3)" data-n="K:financial">Financial</text>
+<line class="g branch hub-branch" data-n="K:financial" x1="908.7" y1="800.8" x2="974.2" y2="908.4"/>
+<line class="g branch" data-n="C:authentication.credential_leak" x1="812.3" y1="925.7" x2="698.0" y2="1154.8"/>
+<circle class="g cls" data-n="C:authentication.credential_leak" data-tip="authentication.credential_leak  [risk high]
+The identity provider matched a submitted credential against a known breach corpus (leaked-password detection) on login, reset, or signup.
+seen on: splunk:idp_auth0 (1)" cx="698.0" cy="1154.8" r="4.8" style="fill:var(--high);stroke:var(--high)"/>
+<text class="clslbl g" x="702.9" y="1145.1" dy="0.35em" text-anchor="start" transform="rotate(-63.5 702.9 1145.1)" data-n="C:authentication.credential_leak" data-tip="authentication.credential_leak  [risk high]
+The identity provider matched a submitted credential against a known breach corpus (leaked-password detection) on login, reset, or signup.
+seen on: splunk:idp_auth0 (1)">credential_leak</text>
+<line class="g branch unbound" data-n="C:authentication.mfa_rate_limit" x1="799.6" y1="918.7" x2="666.5" y2="1137.4"/>
+<circle class="g cls unbound" data-n="C:authentication.mfa_rate_limit" data-tip="authentication.mfa_rate_limit  [risk high]
+The identity provider rate-limited repeated MFA or OTP attempts — an OTP brute-force or push-fatigue signal, distinct from any single failure.
+not observed on any asset yet" cx="666.5" cy="1137.4" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="672.0" y="1128.4" dy="0.35em" text-anchor="start" transform="rotate(-58.7 672.0 1128.4)" data-n="C:authentication.mfa_rate_limit" data-tip="authentication.mfa_rate_limit  [risk high]
+The identity provider rate-limited repeated MFA or OTP attempts — an OTP brute-force or push-fatigue signal, distinct from any single failure.
+not observed on any asset yet">mfa_rate_limit</text>
+<line class="g branch unbound" data-n="C:authentication.mfa_recovery" x1="787.5" y1="910.6" x2="636.6" y2="1117.4"/>
+<circle class="g cls unbound" data-n="C:authentication.mfa_recovery" data-tip="authentication.mfa_recovery  [risk high]
+An MFA recovery or backup code was used to authenticate, bypassing the enrolled factor.
+not observed on any asset yet" cx="636.6" cy="1117.4" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="642.8" y="1108.9" dy="0.35em" text-anchor="start" transform="rotate(-53.9 642.8 1108.9)" data-n="C:authentication.mfa_recovery" data-tip="authentication.mfa_recovery  [risk high]
+An MFA recovery or backup code was used to authenticate, bypassing the enrolled factor.
+not observed on any asset yet">mfa_recovery</text>
+<line class="g branch" data-n="C:authentication.mfa_unenrollment" x1="776.1" y1="901.5" x2="608.4" y2="1095.0"/>
+<circle class="g cls" data-n="C:authentication.mfa_unenrollment" data-tip="authentication.mfa_unenrollment  [risk high]
+A multi-factor authenticator was removed, deactivated, or bypassed — a classic attacker-persistence move after a successful takeover.
+seen on: splunk:idp_okta (1)" cx="608.4" cy="1095.0" r="4.8" style="fill:var(--high);stroke:var(--high)"/>
+<text class="clslbl g" x="615.5" y="1086.8" dy="0.35em" text-anchor="start" transform="rotate(-49.1 615.5 1086.8)" data-n="C:authentication.mfa_unenrollment" data-tip="authentication.mfa_unenrollment  [risk high]
+A multi-factor authenticator was removed, deactivated, or bypassed — a classic attacker-persistence move after a successful takeover.
+seen on: splunk:idp_okta (1)">mfa_unenrollment</text>
+<line class="g branch unbound" data-n="C:authentication.token_reuse" x1="765.5" y1="891.5" x2="582.2" y2="1070.3"/>
+<circle class="g cls unbound" data-n="C:authentication.token_reuse" data-tip="authentication.token_reuse  [risk high]
+An OAuth or refresh token was replayed or reused after rotation — session theft rather than credential theft.
+not observed on any asset yet" cx="582.2" cy="1070.3" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="589.8" y="1063.0" dy="0.35em" text-anchor="start" transform="rotate(-44.3 589.8 1063.0)" data-n="C:authentication.token_reuse" data-tip="authentication.token_reuse  [risk high]
+An OAuth or refresh token was replayed or reused after rotation — session theft rather than credential theft.
+not observed on any asset yet">token_reuse</text>
+<line class="g branch unbound" data-n="C:authentication.delegated_auth" x1="755.7" y1="880.7" x2="558.2" y2="1043.5"/>
+<circle class="g cls unbound" data-n="C:authentication.delegated_auth" data-tip="authentication.delegated_auth  [risk medium]
+An authentication completed through inbound delegated authentication, or a support / impersonation path, rather than the principal&#x27;s own credential.
+not observed on any asset yet" cx="558.2" cy="1043.5" r="4.5" style="fill:var(--surface);stroke:var(--medium)"/>
+<text class="clslbl g unbound" x="566.3" y="1036.8" dy="0.35em" text-anchor="start" transform="rotate(-39.5 566.3 1036.8)" data-n="C:authentication.delegated_auth" data-tip="authentication.delegated_auth  [risk medium]
+An authentication completed through inbound delegated authentication, or a support / impersonation path, rather than the principal&#x27;s own credential.
+not observed on any asset yet">delegated_auth</text>
+<line class="g branch" data-n="C:authentication.logon_failure" x1="747.0" y1="869.1" x2="536.5" y2="1014.8"/>
+<circle class="g cls" data-n="C:authentication.logon_failure" data-tip="authentication.logon_failure  [risk medium]
+A failed authentication attempt — bad credentials, unknown principal, or a policy deny.
+seen on: splunk:idp_auth0 (3)" cx="536.5" cy="1014.8" r="5.5" style="fill:var(--medium);stroke:var(--medium)"/>
+<text class="clslbl g" x="546.0" y="1008.3" dy="0.35em" text-anchor="start" transform="rotate(-34.7 546.0 1008.3)" data-n="C:authentication.logon_failure" data-tip="authentication.logon_failure  [risk medium]
+A failed authentication attempt — bad credentials, unknown principal, or a policy deny.
+seen on: splunk:idp_auth0 (3)">logon_failure</text>
+<line class="g branch" data-n="C:authentication.mfa_enrollment" x1="739.2" y1="856.8" x2="517.3" y2="984.4"/>
+<circle class="g cls" data-n="C:authentication.mfa_enrollment" data-tip="authentication.mfa_enrollment  [risk medium]
+A multi-factor authenticator was enrolled on an account — a completed or failed enrollment of a new factor.
+seen on: splunk:idp_auth0 (1)" cx="517.3" cy="984.4" r="4.8" style="fill:var(--medium);stroke:var(--medium)"/>
+<text class="clslbl g" x="526.7" y="979.0" dy="0.35em" text-anchor="start" transform="rotate(-29.9 526.7 979.0)" data-n="C:authentication.mfa_enrollment" data-tip="authentication.mfa_enrollment  [risk medium]
+A multi-factor authenticator was enrolled on an account — a completed or failed enrollment of a new factor.
+seen on: splunk:idp_auth0 (1)">mfa_enrollment</text>
+<line class="g branch unbound" data-n="C:authentication.risk_assessment" x1="732.4" y1="843.8" x2="500.6" y2="952.5"/>
+<circle class="g cls unbound" data-n="C:authentication.risk_assessment" data-tip="authentication.risk_assessment  [risk medium]
+The identity provider&#x27;s own risk verdict attached to an authentication — new device, impossible travel, an untrusted network address, or a phone-number risk assessment. A native verdict from the identity provider, not a downstream-derived judgment.
+not observed on any asset yet" cx="500.6" cy="952.5" r="4.5" style="fill:var(--surface);stroke:var(--medium)"/>
+<text class="clslbl g unbound" x="510.2" y="948.0" dy="0.35em" text-anchor="start" transform="rotate(-25.1 510.2 948.0)" data-n="C:authentication.risk_assessment" data-tip="authentication.risk_assessment  [risk medium]
+The identity provider&#x27;s own risk verdict attached to an authentication — new device, impossible travel, an untrusted network address, or a phone-number risk assessment. A native verdict from the identity provider, not a downstream-derived judgment.
+not observed on any asset yet">risk_assessment</text>
+<line class="g branch" data-n="C:authentication.token_grant" x1="726.8" y1="830.4" x2="486.8" y2="919.3"/>
+<circle class="g cls" data-n="C:authentication.token_grant" data-tip="authentication.token_grant  [risk medium]
+An access or refresh token was granted or exchanged — an OAuth2 grant or a refresh-token rotation.
+seen on: splunk:cloudtrail (1), splunk:idp_auth0 (1), splunk:idp_okta (1)" cx="486.8" cy="919.3" r="5.5" style="fill:var(--medium);stroke:var(--medium)"/>
+<text class="clslbl g" x="497.6" y="915.3" dy="0.35em" text-anchor="start" transform="rotate(-20.3 497.6 915.3)" data-n="C:authentication.token_grant" data-tip="authentication.token_grant  [risk medium]
+An access or refresh token was granted or exchanged — an OAuth2 grant or a refresh-token rotation.
+seen on: splunk:cloudtrail (1), splunk:idp_auth0 (1), splunk:idp_okta (1)">token_grant</text>
+<line class="g branch" data-n="C:authentication.logon_success" x1="722.3" y1="816.6" x2="475.7" y2="885.1"/>
+<circle class="g cls" data-n="C:authentication.logon_success" data-tip="authentication.logon_success  [risk low]
+A principal successfully authenticated to an identity provider.
+seen on: splunk:idp_auth0 (1), splunk:idp_okta (1)" cx="475.7" cy="885.1" r="5.2" style="fill:var(--low);stroke:var(--low)"/>
+<text class="clslbl g" x="486.5" y="882.1" dy="0.35em" text-anchor="start" transform="rotate(-15.5 486.5 882.1)" data-n="C:authentication.logon_success" data-tip="authentication.logon_success  [risk low]
+A principal successfully authenticated to an identity provider.
+seen on: splunk:idp_auth0 (1), splunk:idp_okta (1)">logon_success</text>
+<line class="g branch" data-n="C:authentication.mfa_challenge" x1="719.0" y1="802.4" x2="467.5" y2="850.0"/>
+<circle class="g cls" data-n="C:authentication.mfa_challenge" data-tip="authentication.mfa_challenge  [risk low]
+A multi-factor authentication challenge was answered, success or failure carried in status.
+seen on: splunk:idp_auth0 (2), splunk:idp_okta (1)" cx="467.5" cy="850.0" r="5.5" style="fill:var(--low);stroke:var(--low)"/>
+<text class="clslbl g" x="478.9" y="847.9" dy="0.35em" text-anchor="start" transform="rotate(-10.7 478.9 847.9)" data-n="C:authentication.mfa_challenge" data-tip="authentication.mfa_challenge  [risk low]
+A multi-factor authentication challenge was answered, success or failure carried in status.
+seen on: splunk:idp_auth0 (2), splunk:idp_okta (1)">mfa_challenge</text>
+<line class="g branch" data-n="C:authentication.session_end" x1="716.9" y1="788.0" x2="462.3" y2="814.4"/>
+<circle class="g cls" data-n="C:authentication.session_end" data-tip="authentication.session_end  [risk low]
+An authenticated session ended, by logout or by expiry.
+seen on: splunk:idp_auth0 (1), splunk:idp_okta (1)" cx="462.3" cy="814.4" r="5.2" style="fill:var(--low);stroke:var(--low)"/>
+<text class="clslbl g" x="473.4" y="813.3" dy="0.35em" text-anchor="start" transform="rotate(-5.9 473.4 813.3)" data-n="C:authentication.session_end" data-tip="authentication.session_end  [risk low]
+An authenticated session ended, by logout or by expiry.
+seen on: splunk:idp_auth0 (1), splunk:idp_okta (1)">session_end</text>
+<line class="g branch" data-n="C:authentication.session_start" x1="716.0" y1="773.4" x2="460.1" y2="778.5"/>
+<circle class="g cls" data-n="C:authentication.session_start" data-tip="authentication.session_start  [risk low]
+An authenticated session was established.
+seen on: splunk:idp_okta (1)" cx="460.1" cy="778.5" r="4.8" style="fill:var(--low);stroke:var(--low)"/>
+<text class="clslbl g" x="470.9" y="778.3" dy="0.35em" text-anchor="start" transform="rotate(-1.1 470.9 778.3)" data-n="C:authentication.session_start" data-tip="authentication.session_start  [risk low]
+An authenticated session was established.
+seen on: splunk:idp_okta (1)">session_start</text>
+<line class="g branch unbound" data-n="C:account_change.email_change" x1="718.6" y1="740.1" x2="466.4" y2="696.1"/>
+<circle class="g cls unbound" data-n="C:account_change.email_change" data-tip="account_change.email_change  [risk high]
+The email address on an account was changed — often the single highest-signal account-change event, because it redirects every future notification and password reset.
+not observed on any asset yet" cx="466.4" cy="696.1" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="476.7" y="697.9" dy="0.35em" text-anchor="start" transform="rotate(9.9 476.7 697.9)" data-n="C:account_change.email_change" data-tip="account_change.email_change  [risk high]
+The email address on an account was changed — often the single highest-signal account-change event, because it redirects every future notification and password reset.
+not observed on any asset yet">email_change</text>
+<line class="g branch" data-n="C:account_change.mfa_factor_change" x1="721.7" y1="725.9" x2="474.1" y2="660.9"/>
+<circle class="g cls" data-n="C:account_change.mfa_factor_change" data-tip="account_change.mfa_factor_change  [risk high]
+An MFA factor was enrolled, updated, or deactivated on an account.
+seen on: splunk:idp_okta (1)" cx="474.1" cy="660.9" r="4.8" style="fill:var(--high);stroke:var(--high)"/>
+<text class="clslbl g" x="484.6" y="663.7" dy="0.35em" text-anchor="start" transform="rotate(14.7 484.6 663.7)" data-n="C:account_change.mfa_factor_change" data-tip="account_change.mfa_factor_change  [risk high]
+An MFA factor was enrolled, updated, or deactivated on an account.
+seen on: splunk:idp_okta (1)">mfa_factor_change</text>
+<line class="g branch unbound" data-n="C:account_change.phone_change" x1="726.0" y1="711.9" x2="484.6" y2="626.5"/>
+<circle class="g cls unbound" data-n="C:account_change.phone_change" data-tip="account_change.phone_change  [risk high]
+A phone number was added, linked, unverified, or removed on an account — the SIM-swap and SMS-MFA-redirection surface.
+not observed on any asset yet" cx="484.6" cy="626.5" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="494.5" y="630.0" dy="0.35em" text-anchor="start" transform="rotate(19.5 494.5 630.0)" data-n="C:account_change.phone_change" data-tip="account_change.phone_change  [risk high]
+A phone number was added, linked, unverified, or removed on an account — the SIM-swap and SMS-MFA-redirection surface.
+not observed on any asset yet">phone_change</text>
+<line class="g branch unbound" data-n="C:account_change.profile_change" x1="731.4" y1="698.4" x2="498.1" y2="593.1"/>
+<circle class="g cls unbound" data-n="C:account_change.profile_change" data-tip="account_change.profile_change  [risk high]
+A profile field other than credentials was changed on an account — name, contact details, notification preferences. Often a precursor to a later, more consequential account change.
+not observed on any asset yet" cx="498.1" cy="593.1" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="507.6" y="597.4" dy="0.35em" text-anchor="start" transform="rotate(24.3 507.6 597.4)" data-n="C:account_change.profile_change" data-tip="account_change.profile_change  [risk high]
+A profile field other than credentials was changed on an account — name, contact details, notification preferences. Often a precursor to a later, more consequential account change.
+not observed on any asset yet">profile_change</text>
+<line class="g branch unbound" data-n="C:account_change.account_unblock" x1="737.9" y1="685.4" x2="514.2" y2="561.0"/>
+<circle class="g cls unbound" data-n="C:account_change.account_unblock" data-tip="account_change.account_unblock  [risk medium]
+A blocked or suspended account was unblocked, reactivated, or unarchived, restoring access.
+not observed on any asset yet" cx="514.2" cy="561.0" r="4.5" style="fill:var(--surface);stroke:var(--medium)"/>
+<text class="clslbl g unbound" x="523.4" y="566.1" dy="0.35em" text-anchor="start" transform="rotate(29.1 523.4 566.1)" data-n="C:account_change.account_unblock" data-tip="account_change.account_unblock  [risk medium]
+A blocked or suspended account was unblocked, reactivated, or unarchived, restoring access.
+not observed on any asset yet">account_unblock</text>
+<line class="g branch" data-n="C:account_change.account_unlock" x1="745.5" y1="673.0" x2="533.0" y2="530.3"/>
+<circle class="g cls" data-n="C:account_change.account_unlock" data-tip="account_change.account_unlock  [risk medium]
+A locked account was unlocked.
+seen on: splunk:idp_okta (1)" cx="533.0" cy="530.3" r="4.8" style="fill:var(--medium);stroke:var(--medium)"/>
+<text class="clslbl g" x="542.0" y="536.3" dy="0.35em" text-anchor="start" transform="rotate(33.9 542.0 536.3)" data-n="C:account_change.account_unlock" data-tip="account_change.account_unlock  [risk medium]
+A locked account was unlocked.
+seen on: splunk:idp_okta (1)">account_unlock</text>
+<line class="g branch" data-n="C:account_change.credential_issued" x1="754.2" y1="661.3" x2="554.3" y2="501.3"/>
+<circle class="g cls" data-n="C:account_change.credential_issued" data-tip="account_change.credential_issued  [risk medium]
+A long-lived authentication credential was issued to a principal — a PKI client certificate or equivalent — which can outlive a password reset.
+seen on: splunk:cloudtrail (1), splunk:idp_okta (1)" cx="554.3" cy="501.3" r="5.2" style="fill:var(--medium);stroke:var(--medium)"/>
+<text class="clslbl g" x="563.1" y="508.3" dy="0.35em" text-anchor="start" transform="rotate(38.7 563.1 508.3)" data-n="C:account_change.credential_issued" data-tip="account_change.credential_issued  [risk medium]
+A long-lived authentication credential was issued to a principal — a PKI client certificate or equivalent — which can outlive a password reset.
+seen on: splunk:cloudtrail (1), splunk:idp_okta (1)">credential_issued</text>
+<line class="g branch unbound" data-n="C:account_change.identity_verification" x1="763.7" y1="650.3" x2="578.0" y2="474.1"/>
+<circle class="g cls unbound" data-n="C:account_change.identity_verification" data-tip="account_change.identity_verification  [risk medium]
+An identity-verification (KYC) check completed, failed, or was rejected for a principal.
+not observed on any asset yet" cx="578.0" cy="474.1" r="4.5" style="fill:var(--surface);stroke:var(--medium)"/>
+<text class="clslbl g unbound" x="585.6" y="481.4" dy="0.35em" text-anchor="start" transform="rotate(43.5 585.6 481.4)" data-n="C:account_change.identity_verification" data-tip="account_change.identity_verification  [risk medium]
+An identity-verification (KYC) check completed, failed, or was rejected for a principal.
+not observed on any asset yet">identity_verification</text>
+<line class="g branch" data-n="C:account_change.password_change" x1="774.2" y1="640.1" x2="603.8" y2="449.1"/>
+<circle class="g cls" data-n="C:account_change.password_change" data-tip="account_change.password_change  [risk medium]
+A principal&#x27;s password was changed or reset.
+seen on: splunk:idp_auth0 (2), splunk:idp_okta (1)" cx="603.8" cy="449.1" r="5.5" style="fill:var(--medium);stroke:var(--medium)"/>
+<text class="clslbl g" x="611.5" y="457.7" dy="0.35em" text-anchor="start" transform="rotate(48.3 611.5 457.7)" data-n="C:account_change.password_change" data-tip="account_change.password_change  [risk medium]
+A principal&#x27;s password was changed or reset.
+seen on: splunk:idp_auth0 (2), splunk:idp_okta (1)">password_change</text>
+<line class="g branch unbound" data-n="C:account_change.user_invite" x1="785.4" y1="630.9" x2="631.6" y2="426.3"/>
+<circle class="g cls unbound" data-n="C:account_change.user_invite" data-tip="account_change.user_invite  [risk medium]
+A user was invited to, or activated on, a tenant account — the way an attacker adds their own principal after a takeover.
+not observed on any asset yet" cx="631.6" cy="426.3" r="4.5" style="fill:var(--surface);stroke:var(--medium)"/>
+<text class="clslbl g unbound" x="637.9" y="434.7" dy="0.35em" text-anchor="start" transform="rotate(53.1 637.9 434.7)" data-n="C:account_change.user_invite" data-tip="account_change.user_invite  [risk medium]
+A user was invited to, or activated on, a tenant account — the way an attacker adds their own principal after a takeover.
+not observed on any asset yet">user_invite</text>
+<line class="g branch" data-n="C:account_change.user_lifecycle" x1="797.4" y1="622.7" x2="661.3" y2="405.9"/>
+<circle class="g cls" data-n="C:account_change.user_lifecycle" data-tip="account_change.user_lifecycle  [risk medium]
+An identity was created, deactivated, deprovisioned, or had its username changed — joiner/mover/leaver events, including the deprovisioned-then-login case.
+seen on: splunk:cloudtrail (1)" cx="661.3" cy="405.9" r="4.8" style="fill:var(--medium);stroke:var(--medium)"/>
+<text class="clslbl g" x="667.0" y="415.1" dy="0.35em" text-anchor="start" transform="rotate(57.9 667.0 415.1)" data-n="C:account_change.user_lifecycle" data-tip="account_change.user_lifecycle  [risk medium]
+An identity was created, deactivated, deprovisioned, or had its username changed — joiner/mover/leaver events, including the deprovisioned-then-login case.
+seen on: splunk:cloudtrail (1)">user_lifecycle</text>
+<line class="g branch" data-n="C:account_change.account_lock" x1="810.1" y1="615.4" x2="692.5" y2="388.0"/>
+<circle class="g cls" data-n="C:account_change.account_lock" data-tip="account_change.account_lock  [risk low]
+An account was locked — by policy, an administrator, or a failed-attempt threshold.
+seen on: splunk:idp_auth0 (1), splunk:idp_okta (1)" cx="692.5" cy="388.0" r="5.2" style="fill:var(--low);stroke:var(--low)"/>
+<text class="clslbl g" x="697.7" y="398.0" dy="0.35em" text-anchor="start" transform="rotate(62.7 697.7 398.0)" data-n="C:account_change.account_lock" data-tip="account_change.account_lock  [risk low]
+An account was locked — by policy, an administrator, or a failed-attempt threshold.
+seen on: splunk:idp_auth0 (1), splunk:idp_okta (1)">account_lock</text>
+<line class="g branch" data-n="C:authorization.access_grant" x1="841.1" y1="603.0" x2="769.3" y2="357.3"/>
+<circle class="g cls" data-n="C:authorization.access_grant" data-tip="authorization.access_grant  [risk high]
+Backend, partner, cross-tenant, or internal-support access was granted to a principal — the blast-radius-widening action.
+seen on: splunk:idp_okta (1)" cx="769.3" cy="357.3" r="4.8" style="fill:var(--high);stroke:var(--high)"/>
+<text class="clslbl g" x="772.3" y="367.7" dy="0.35em" text-anchor="start" transform="rotate(73.7 772.3 367.7)" data-n="C:authorization.access_grant" data-tip="authorization.access_grant  [risk high]
+Backend, partner, cross-tenant, or internal-support access was granted to a principal — the blast-radius-widening action.
+seen on: splunk:idp_okta (1)">access_grant</text>
+<line class="g branch unbound" data-n="C:authorization.admin_console_access" x1="855.3" y1="599.5" x2="804.2" y2="348.6"/>
+<circle class="g cls unbound" data-n="C:authorization.admin_console_access" data-tip="authorization.admin_console_access  [risk high]
+A principal opened an administrative console or admin application — the surface where privileged change happens.
+not observed on any asset yet" cx="804.2" cy="348.6" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="806.3" y="358.9" dy="0.35em" text-anchor="start" transform="rotate(78.5 806.3 358.9)" data-n="C:authorization.admin_console_access" data-tip="authorization.admin_console_access  [risk high]
+A principal opened an administrative console or admin application — the surface where privileged change happens.
+not observed on any asset yet">admin_console_access</text>
+<line class="g branch" data-n="C:authorization.permission_change" x1="869.7" y1="597.2" x2="839.7" y2="342.9"/>
+<circle class="g cls" data-n="C:authorization.permission_change" data-tip="authorization.permission_change  [risk high]
+A principal&#x27;s permissions, roles, group memberships, or entitlements were changed — including an entitlement that gates a sensitive capability such as money movement.
+seen on: splunk:cloudtrail (2), splunk:idp_okta (1)" cx="839.7" cy="342.9" r="5.5" style="fill:var(--high);stroke:var(--high)"/>
+<text class="clslbl g" x="841.1" y="354.4" dy="0.35em" text-anchor="start" transform="rotate(83.3 841.1 354.4)" data-n="C:authorization.permission_change" data-tip="authorization.permission_change  [risk high]
+A principal&#x27;s permissions, roles, group memberships, or entitlements were changed — including an entitlement that gates a sensitive capability such as money movement.
+seen on: splunk:cloudtrail (2), splunk:idp_okta (1)">permission_change</text>
+<line class="g branch unbound" data-n="C:authorization.privileged_user_change" x1="884.2" y1="596.1" x2="875.6" y2="340.2"/>
+<circle class="g cls unbound" data-n="C:authorization.privileged_user_change" data-tip="authorization.privileged_user_change  [risk high]
+An internal (employee or workforce) user record was created or modified from a customer-facing admin surface — an insider or post-takeover privilege path.
+not observed on any asset yet" cx="875.6" cy="340.2" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="876.0" y="350.7" dy="0.35em" text-anchor="start" transform="rotate(88.1 876.0 350.7)" data-n="C:authorization.privileged_user_change" data-tip="authorization.privileged_user_change  [risk high]
+An internal (employee or workforce) user record was created or modified from a customer-facing admin surface — an insider or post-takeover privilege path.
+not observed on any asset yet">privileged_user_change</text>
+<line class="g branch unbound" data-n="C:authorization.access_denied" x1="898.7" y1="596.2" x2="911.6" y2="340.5"/>
+<circle class="g cls unbound" data-n="C:authorization.access_denied" data-tip="authorization.access_denied  [risk medium]
+An access attempt was refused by policy — an unauthorized application or resource request, useful in volume as a reconnaissance signal.
+not observed on any asset yet" cx="911.6" cy="340.5" r="4.5" style="fill:var(--surface);stroke:var(--medium)"/>
+<text class="clslbl g unbound" x="911.1" y="351.0" dy="0.35em" text-anchor="end" transform="rotate(-87.1 911.1 351.0)" data-n="C:authorization.access_denied" data-tip="authorization.access_denied  [risk medium]
+An access attempt was refused by policy — an unauthorized application or resource request, useful in volume as a reconnaissance signal.
+not observed on any asset yet">access_denied</text>
+<line class="g branch unbound" data-n="C:application.tenant_security_change" x1="931.8" y1="601.1" x2="993.4" y2="352.6"/>
+<circle class="g cls unbound" data-n="C:application.tenant_security_change" data-tip="application.tenant_security_change  [risk high]
+A security-relevant setting on the identity tenant itself was changed, or the management API was read at scale.
+not observed on any asset yet" cx="993.4" cy="352.6" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="990.8" y="362.8" dy="0.35em" text-anchor="end" transform="rotate(-76.1 990.8 362.8)" data-n="C:application.tenant_security_change" data-tip="application.tenant_security_change  [risk high]
+A security-relevant setting on the identity tenant itself was changed, or the management API was read at scale.
+not observed on any asset yet">tenant_security_change</text>
+<line class="g branch" data-n="C:application.api_operation" x1="945.8" y1="605.2" x2="1027.9" y2="362.7"/>
+<circle class="g cls" data-n="C:application.api_operation" data-tip="application.api_operation  [risk medium]
+A management or tenant API operation performed against the identity provider or application itself.
+seen on: splunk:idp_auth0 (2)" cx="1027.9" cy="362.7" r="5.2" style="fill:var(--medium);stroke:var(--medium)"/>
+<text class="clslbl g" x="1024.3" y="373.3" dy="0.35em" text-anchor="end" transform="rotate(-71.3 1024.3 373.3)" data-n="C:application.api_operation" data-tip="application.api_operation  [risk medium]
+A management or tenant API operation performed against the identity provider or application itself.
+seen on: splunk:idp_auth0 (2)">api_operation</text>
+<line class="g branch unbound" data-n="C:application.config_change" x1="959.4" y1="610.4" x2="1061.5" y2="375.7"/>
+<circle class="g cls unbound" data-n="C:application.config_change" data-tip="application.config_change  [risk medium]
+An application or tenant configuration was changed or published — including publishing configuration to managed devices and deleting configuration entities.
+not observed on any asset yet" cx="1061.5" cy="375.7" r="4.5" style="fill:var(--surface);stroke:var(--medium)"/>
+<text class="clslbl g unbound" x="1057.3" y="385.3" dy="0.35em" text-anchor="end" transform="rotate(-66.5 1057.3 385.3)" data-n="C:application.config_change" data-tip="application.config_change  [risk medium]
+An application or tenant configuration was changed or published — including publishing configuration to managed devices and deleting configuration entities.
+not observed on any asset yet">config_change</text>
+<line class="g branch" data-n="C:cloud.audit_tamper" x1="988.6" y1="626.7" x2="1133.8" y2="415.8"/>
+<circle class="g cls" data-n="C:cloud.audit_tamper" data-tip="cloud.audit_tamper  [risk critical]
+Audit logging was stopped, deleted, or reconfigured — anti-forensics.
+seen on: splunk:cloudtrail (2)" cx="1133.8" cy="415.8" r="5.2" style="fill:var(--critical);stroke:var(--critical)"/>
+<text class="clslbl g" x="1127.4" y="425.0" dy="0.35em" text-anchor="end" transform="rotate(-55.5 1127.4 425.0)" data-n="C:cloud.audit_tamper" data-tip="cloud.audit_tamper  [risk critical]
+Audit logging was stopped, deleted, or reconfigured — anti-forensics.
+seen on: splunk:cloudtrail (2)">audit_tamper</text>
+<line class="g branch" data-n="C:cloud.console_login" x1="1000.3" y1="635.4" x2="1162.5" y2="437.4"/>
+<circle class="g cls" data-n="C:cloud.console_login" data-tip="cloud.console_login  [risk high]
+An interactive sign-in to a cloud provider console, including root-account use.
+seen on: splunk:cloudtrail (1)" cx="1162.5" cy="437.4" r="4.8" style="fill:var(--high);stroke:var(--high)"/>
+<text class="clslbl g" x="1155.7" y="445.8" dy="0.35em" text-anchor="end" transform="rotate(-50.7 1155.7 445.8)" data-n="C:cloud.console_login" data-tip="cloud.console_login  [risk high]
+An interactive sign-in to a cloud provider console, including root-account use.
+seen on: splunk:cloudtrail (1)">console_login</text>
+<line class="g branch unbound" data-n="C:cloud.credential_change" x1="1011.1" y1="645.1" x2="1189.4" y2="461.3"/>
+<circle class="g cls unbound" data-n="C:cloud.credential_change" data-tip="cloud.credential_change  [risk high]
+A cloud credential, IAM principal, policy, or trust relationship was created or modified.
+not observed on any asset yet" cx="1189.4" cy="461.3" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="1182.1" y="468.9" dy="0.35em" text-anchor="end" transform="rotate(-45.9 1182.1 468.9)" data-n="C:cloud.credential_change" data-tip="cloud.credential_change  [risk high]
+A cloud credential, IAM principal, policy, or trust relationship was created or modified.
+not observed on any asset yet">credential_change</text>
+<line class="g branch" data-n="C:cloud.data_access" x1="1021.2" y1="655.7" x2="1214.1" y2="487.5"/>
+<circle class="g cls" data-n="C:cloud.data_access" data-tip="cloud.data_access  [risk medium]
+Cloud-hosted data was read at volume — an object-storage or managed-secret data access.
+seen on: splunk:cloudtrail (1)" cx="1214.1" cy="487.5" r="4.8" style="fill:var(--medium);stroke:var(--medium)"/>
+<text class="clslbl g" x="1206.0" y="494.6" dy="0.35em" text-anchor="end" transform="rotate(-41.1 1206.0 494.6)" data-n="C:cloud.data_access" data-tip="cloud.data_access  [risk medium]
+Cloud-hosted data was read at volume — an object-storage or managed-secret data access.
+seen on: splunk:cloudtrail (1)">data_access</text>
+<line class="g branch unbound" data-n="C:source_code.repo_exposure" x1="1040.6" y1="682.9" x2="1262.2" y2="554.7"/>
+<circle class="g cls unbound" data-n="C:source_code.repo_exposure" data-tip="source_code.repo_exposure  [risk critical]
+Source-code exposure — a private repository made public, a secret-scanning alert dismissed, or branch protection overridden.
+not observed on any asset yet" cx="1262.2" cy="554.7" r="4.5" style="fill:var(--surface);stroke:var(--critical)"/>
+<text class="clslbl g unbound" x="1253.1" y="560.0" dy="0.35em" text-anchor="end" transform="rotate(-30.0 1253.1 560.0)" data-n="C:source_code.repo_exposure" data-tip="source_code.repo_exposure  [risk critical]
+Source-code exposure — a private repository made public, a secret-scanning alert dismissed, or branch protection overridden.
+not observed on any asset yet">repo_exposure</text>
+<line class="g branch unbound" data-n="C:source_code.credential_create" x1="1047.4" y1="695.8" x2="1278.9" y2="586.6"/>
+<circle class="g cls unbound" data-n="C:source_code.credential_create" data-tip="source_code.credential_create  [risk medium]
+A long-lived code-platform credential was created — a personal access token or an OAuth authorization.
+not observed on any asset yet" cx="1278.9" cy="586.6" r="4.5" style="fill:var(--surface);stroke:var(--medium)"/>
+<text class="clslbl g unbound" x="1269.4" y="591.1" dy="0.35em" text-anchor="end" transform="rotate(-25.2 1269.4 591.1)" data-n="C:source_code.credential_create" data-tip="source_code.credential_create  [risk medium]
+A long-lived code-platform credential was created — a personal access token or an OAuth authorization.
+not observed on any asset yet">credential_create</text>
+<line class="g branch unbound" data-n="C:network.threat_intel_match" x1="1058.7" y1="727.3" x2="1306.8" y2="664.4"/>
+<circle class="g cls unbound" data-n="C:network.threat_intel_match" data-tip="network.threat_intel_match  [risk high]
+An observable in the event matched a threat-intelligence indicator.
+not observed on any asset yet" cx="1306.8" cy="664.4" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="1296.7" y="667.0" dy="0.35em" text-anchor="end" transform="rotate(-14.2 1296.7 667.0)" data-n="C:network.threat_intel_match" data-tip="network.threat_intel_match  [risk high]
+An observable in the event matched a threat-intelligence indicator.
+not observed on any asset yet">threat_intel_match</text>
+<line class="g branch unbound" data-n="C:network.vpn_session" x1="1061.7" y1="741.5" x2="1314.2" y2="699.6"/>
+<circle class="g cls unbound" data-n="C:network.vpn_session" data-tip="network.vpn_session  [risk medium]
+A corporate VPN session was established or terminated.
+not observed on any asset yet" cx="1314.2" cy="699.6" r="4.5" style="fill:var(--surface);stroke:var(--medium)"/>
+<text class="clslbl g unbound" x="1303.8" y="701.3" dy="0.35em" text-anchor="end" transform="rotate(-9.4 1303.8 701.3)" data-n="C:network.vpn_session" data-tip="network.vpn_session  [risk medium]
+A corporate VPN session was established or terminated.
+not observed on any asset yet">vpn_session</text>
+<line class="g branch unbound" data-n="C:endpoint.threat_detection" x1="1063.9" y1="774.9" x2="1319.8" y2="782.1"/>
+<circle class="g cls unbound" data-n="C:endpoint.threat_detection" data-tip="endpoint.threat_detection  [risk high]
+An endpoint or mobile-threat-defence product raised a detection on a device — malware, exploit, suspicious process, or tampering.
+not observed on any asset yet" cx="1319.8" cy="782.1" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="1309.3" y="781.8" dy="0.35em" text-anchor="end" transform="rotate(1.6 1309.3 781.8)" data-n="C:endpoint.threat_detection" data-tip="endpoint.threat_detection  [risk high]
+An endpoint or mobile-threat-defence product raised a detection on a device — malware, exploit, suspicious process, or tampering.
+not observed on any asset yet">threat_detection</text>
+<line class="g branch unbound" data-n="C:endpoint.privilege_elevation" x1="1062.9" y1="789.4" x2="1317.3" y2="818.0"/>
+<circle class="g cls unbound" data-n="C:endpoint.privilege_elevation" data-tip="endpoint.privilege_elevation  [risk medium]
+An endpoint privilege-management product elevated, blocked, or denied a privileged action or script execution on a workstation.
+not observed on any asset yet" cx="1317.3" cy="818.0" r="4.5" style="fill:var(--surface);stroke:var(--medium)"/>
+<text class="clslbl g unbound" x="1306.9" y="816.8" dy="0.35em" text-anchor="end" transform="rotate(6.4 1306.9 816.8)" data-n="C:endpoint.privilege_elevation" data-tip="endpoint.privilege_elevation  [risk medium]
+An endpoint privilege-management product elevated, blocked, or denied a privileged action or script execution on a workstation.
+not observed on any asset yet">privilege_elevation</text>
+<line class="g branch unbound" data-n="C:device.enrollment" x1="1056.0" y1="822.1" x2="1300.2" y2="898.9"/>
+<circle class="g cls unbound" data-n="C:device.enrollment" data-tip="device.enrollment  [risk medium]
+A device was enrolled, activated, or bound to a user in the identity provider — an attacker-persistence path that survives credential rotation.
+not observed on any asset yet" cx="1300.2" cy="898.9" r="4.5" style="fill:var(--surface);stroke:var(--medium)"/>
+<text class="clslbl g unbound" x="1290.2" y="895.7" dy="0.35em" text-anchor="end" transform="rotate(17.4 1290.2 895.7)" data-n="C:device.enrollment" data-tip="device.enrollment  [risk medium]
+A device was enrolled, activated, or bound to a user in the identity provider — an attacker-persistence path that survives credential rotation.
+not observed on any asset yet">enrollment</text>
+<line class="g branch unbound" data-n="C:device.fingerprint_signal" x1="1051.1" y1="835.8" x2="1288.0" y2="932.7"/>
+<circle class="g cls unbound" data-n="C:device.fingerprint_signal" data-tip="device.fingerprint_signal  [risk medium]
+A device-intelligence verdict attached to a session — VPN, proxy, Tor, bot, tampering, incognito, or IP/device velocity.
+not observed on any asset yet" cx="1288.0" cy="932.7" r="4.5" style="fill:var(--surface);stroke:var(--medium)"/>
+<text class="clslbl g unbound" x="1278.3" y="928.7" dy="0.35em" text-anchor="end" transform="rotate(22.2 1278.3 928.7)" data-n="C:device.fingerprint_signal" data-tip="device.fingerprint_signal  [risk medium]
+A device-intelligence verdict attached to a session — VPN, proxy, Tor, bot, tampering, incognito, or IP/device velocity.
+not observed on any asset yet">fingerprint_signal</text>
+<line class="g branch unbound" data-n="C:data_access.card_data_view" x1="1035.5" y1="865.4" x2="1249.5" y2="1005.9"/>
+<circle class="g cls unbound" data-n="C:data_access.card_data_view" data-tip="data_access.card_data_view  [risk critical]
+Card data was read or revealed — a stored-value card lookup, a mag-stripe read, or a PAN/debit-card-number disclosure.
+not observed on any asset yet" cx="1249.5" cy="1005.9" r="4.5" style="fill:var(--surface);stroke:var(--critical)"/>
+<text class="clslbl g unbound" x="1240.8" y="1000.1" dy="0.35em" text-anchor="end" transform="rotate(33.3 1240.8 1000.1)" data-n="C:data_access.card_data_view" data-tip="data_access.card_data_view  [risk critical]
+Card data was read or revealed — a stored-value card lookup, a mag-stripe read, or a PAN/debit-card-number disclosure.
+not observed on any asset yet">card_data_view</text>
+<line class="g branch unbound" data-n="C:data_access.bulk_export" x1="1027.0" y1="877.3" x2="1228.6" y2="1035.1"/>
+<circle class="g cls unbound" data-n="C:data_access.bulk_export" data-tip="data_access.bulk_export  [risk high]
+A bulk or cross-tenant data export — mailing lists, customer search exports, HR records, vendor directories, or repository archives.
+not observed on any asset yet" cx="1228.6" cy="1035.1" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="1220.3" y="1028.6" dy="0.35em" text-anchor="end" transform="rotate(38.1 1220.3 1028.6)" data-n="C:data_access.bulk_export" data-tip="data_access.bulk_export  [risk high]
+A bulk or cross-tenant data export — mailing lists, customer search exports, HR records, vendor directories, or repository archives.
+not observed on any asset yet">bulk_export</text>
+<line class="g branch unbound" data-n="C:data_access.pii_view" x1="1017.5" y1="888.4" x2="1205.2" y2="1062.5"/>
+<circle class="g cls unbound" data-n="C:data_access.pii_view" data-tip="data_access.pii_view  [risk high]
+Sensitive personal data was viewed or exported for an individual — a national id number, a bank-account number, a customer profile, or an employee record.
+not observed on any asset yet" cx="1205.2" cy="1062.5" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="1197.5" y="1055.3" dy="0.35em" text-anchor="end" transform="rotate(42.9 1197.5 1055.3)" data-n="C:data_access.pii_view" data-tip="data_access.pii_view  [risk high]
+Sensitive personal data was viewed or exported for an individual — a national id number, a bank-account number, a customer profile, or an employee record.
+not observed on any asset yet">pii_view</text>
+<line class="g branch unbound" data-n="C:financial.payout_destination_change" x1="992.5" y1="910.6" x2="1143.4" y2="1117.4"/>
+<circle class="g cls unbound" data-n="C:financial.payout_destination_change" data-tip="financial.payout_destination_change  [risk critical]
+The destination account or instrument for an outbound payout was added or changed — the single most consequential customer-facing action in a payments product, because it redirects where money lands.
+not observed on any asset yet" cx="1143.4" cy="1117.4" r="4.5" style="fill:var(--surface);stroke:var(--critical)"/>
+<text class="clslbl g unbound" x="1137.2" y="1108.9" dy="0.35em" text-anchor="end" transform="rotate(53.9 1137.2 1108.9)" data-n="C:financial.payout_destination_change" data-tip="financial.payout_destination_change  [risk critical]
+The destination account or instrument for an outbound payout was added or changed — the single most consequential customer-facing action in a payments product, because it redirects where money lands.
+not observed on any asset yet">payout_destination_change</text>
+<line class="g branch unbound" data-n="C:financial.payment_refund" x1="980.4" y1="918.7" x2="1113.5" y2="1137.4"/>
+<circle class="g cls unbound" data-n="C:financial.payment_refund" data-tip="financial.payment_refund  [risk high]
+A payment was refunded or voided by an operator — a cash-out path that does not require a destination change.
+not observed on any asset yet" cx="1113.5" cy="1137.4" r="4.5" style="fill:var(--surface);stroke:var(--high)"/>
+<text class="clslbl g unbound" x="1108.0" y="1128.4" dy="0.35em" text-anchor="end" transform="rotate(58.7 1108.0 1128.4)" data-n="C:financial.payment_refund" data-tip="financial.payment_refund  [risk high]
+A payment was refunded or voided by an operator — a cash-out path that does not require a destination change.
+not observed on any asset yet">payment_refund</text>
+<line class="g branch unbound" data-n="C:financial.balance_adjustment" x1="967.7" y1="925.7" x2="1082.0" y2="1154.8"/>
+<circle class="g cls unbound" data-n="C:financial.balance_adjustment" data-tip="financial.balance_adjustment  [risk medium]
+A stored-value, gift-card, or loyalty balance was adjusted, transferred, or blocked.
+not observed on any asset yet" cx="1082.0" cy="1154.8" r="4.5" style="fill:var(--surface);stroke:var(--medium)"/>
+<text class="clslbl g unbound" x="1077.3" y="1145.4" dy="0.35em" text-anchor="end" transform="rotate(63.5 1077.3 1145.4)" data-n="C:financial.balance_adjustment" data-tip="financial.balance_adjustment  [risk medium]
+A stored-value, gift-card, or loyalty balance was adjusted, transferred, or blocked.
+not observed on any asset yet">balance_adjustment</text>
+<circle class="g ast" data-n="A:splunk:cloudtrail" data-tip="splunk:cloudtrail
+source: splunk  scope: cloudtrail
+identity realm: not set
+9 raw values → 7 behaviours; most: audit_tamper (2), permission_change (2), console_login (1), token_grant (1), data_access (1), credential_issued (1)" cx="893.6" cy="170.0" r="8.1" style="fill:var(--muted)"/>
+<text class="astlbl g" data-n="A:splunk:cloudtrail" data-tip="splunk:cloudtrail
+source: splunk  scope: cloudtrail
+identity realm: not set
+9 raw values → 7 behaviours; most: audit_tamper (2), permission_change (2), console_login (1), token_grant (1), data_access (1), credential_issued (1)" x="893.7" y="145.9" dy="0.35em" text-anchor="middle">splunk:cloudtrail <tspan class="muted">· 9</tspan></text>
+<circle class="g ast" data-n="A:splunk:idp_auth0" data-tip="splunk:idp_auth0
+source: splunk  scope: idp_auth0
+identity realm: not set
+15 raw values → 10 behaviours; most: logon_failure (3), api_operation (2), password_change (2), mfa_challenge (2), logon_success (1), token_grant (1)" cx="290.0" cy="764.9" r="8.8" style="fill:var(--muted)"/>
+<text class="astlbl g" data-n="A:splunk:idp_auth0" data-tip="splunk:idp_auth0
+source: splunk  scope: idp_auth0
+identity realm: not set
+15 raw values → 10 behaviours; most: logon_failure (3), api_operation (2), password_change (2), mfa_challenge (2), logon_success (1), token_grant (1)" x="271.2" y="764.7" dy="0.35em" text-anchor="end">splunk:idp_auth0 <tspan class="muted">· 15</tspan></text>
+<circle class="g ast" data-n="A:splunk:idp_okta" data-tip="splunk:idp_okta
+source: splunk  scope: idp_okta
+identity realm: not set
+13 raw values → 13 behaviours; most: session_start (1), session_end (1), mfa_challenge (1), mfa_factor_change (1), mfa_unenrollment (1), password_change (1)" cx="323.2" cy="573.3" r="8.6" style="fill:var(--muted)"/>
+<text class="astlbl g" data-n="A:splunk:idp_okta" data-tip="splunk:idp_okta
+source: splunk  scope: idp_okta
+identity realm: not set
+13 raw values → 13 behaviours; most: session_start (1), session_end (1), mfa_challenge (1), mfa_factor_change (1), mfa_unenrollment (1), password_change (1)" x="305.6" y="567.2" dy="0.35em" text-anchor="end">splunk:idp_okta <tspan class="muted">· 13</tspan></text>
+<circle class="hub" cx="890.0" cy="770.0" r="34"/>
+<text class="hublbl" x="890.0" y="765.0" text-anchor="middle">canonical</text>
+<text class="hublbl" x="890.0" y="779.0" text-anchor="middle">model</text>
+<text class="muted small" x="890.0" y="1462.0" text-anchor="middle">ingested, no behaviour bindings yet</text>
+</svg>

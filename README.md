@@ -18,6 +18,20 @@ sources (Splunk · Datadog · yours) ──▶ deterministic profiling ──▶
                                   └────── nightly re-verification + drift ◀───┘  (release pins)
 ```
 
+<p align="center">
+  <a href="https://sahiljain443.github.io/eventlex/renders/graph.html">
+    <img src="docs/renders/wheel.svg" alt="eventlex hub-and-spoke ontology wheel" width="880" />
+  </a>
+  <br />
+  <em>
+    Hub-and-spoke ontology wheel (canonical model → behaviour categories → event classes → telemetry sources).
+    Explore interactive views:
+    <a href="https://sahiljain443.github.io/eventlex/renders/graph.html">Wheel</a> ·
+    <a href="https://sahiljain443.github.io/eventlex/renders/map.html">Coverage matrix</a> ·
+    <a href="https://sahiljain443.github.io/eventlex/renders/flow.html">Risk flow</a>
+  </em>
+</p>
+
 ## What you get
 
 - **A versioned ontology on plain Postgres** — telemetry assets, a curated catalog of security
