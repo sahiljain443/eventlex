@@ -37,7 +37,7 @@ Be clear-eyed about what ships.
 ## Roadmap (contributions welcome)
 
 1. `discriminator_extra` for compound event types.
-2. Adapters: DuckDB/JSONL/Parquet, Elastic/OpenSearch, Microsoft Sentinel (KQL), BigQuery, Snowflake, ClickHouse, Athena.
+2. More adapters: Microsoft Sentinel (KQL), BigQuery, Snowflake, ClickHouse, Amazon Security Lake / Athena.
 3. Retention for measurement tables.
 4. A live, trust-coloured coverage map in the UI (published / pending / drifted per class × asset).
 5. Kubernetes CronJob manifests and a serverless reference deployment.

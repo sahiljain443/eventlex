@@ -49,6 +49,35 @@ export EVENTLEX_PGJSON_TABLE=demo.events               # (event_id, source_name,
 Any process that can write JSONB rows into that table becomes a source. `eventlex demo load` fills it
 with synthetic identity-provider and cloud-audit events.
 
+## Elasticsearch & OpenSearch
+
+```bash
+export EVENTLEX_SOURCES=elasticsearch                # or opensearch
+export EVENTLEX_ES_URL=https://es.example.net:9200   # or EVENTLEX_OPENSEARCH_URL
+export EVENTLEX_ES_API_KEY=...                       # or EVENTLEX_ES_TOKEN, or _USER + _PASSWORD
+export EVENTLEX_ES_TIME_FIELD=@timestamp             # default
+export EVENTLEX_ES_VERIFY_TLS=true                   # default
+```
+
+Uses the standard `/_cat/indices`, `/_search`, and `/_count` REST APIs over `httpx` (compatible with
+Elastic Security, Wazuh Indexer, Security Onion, and OpenSearch clusters). System indices starting
+with `.` are skipped during census. Scope entries use `selector: "logs-okta-*"` (or an exact index
+name) and optional `family_key: event.dataset`.
+
+## Local JSONL / NDJSON files (zero-SIEM evaluation)
+
+```bash
+export EVENTLEX_SOURCES=jsonl
+export EVENTLEX_JSONL_DIR=./my-log-exports           # .jsonl, .ndjson, .jsonl.gz, .ndjson.gz
+export EVENTLEX_JSONL_IGNORE_WINDOW=true             # default true for static archived exports
+export EVENTLEX_JSONL_MAX_EVENTS=50000               # per-scope memory bound
+```
+
+Every top-level `.jsonl`/`.ndjson` (or `.gz`) file becomes a scope (`idp_okta.jsonl` →
+`jsonl:idp_okta`), and subdirectories of log files become scopes (`cloudtrail/*.jsonl.gz` →
+`jsonl:cloudtrail`). Ideal for evaluating eventlex on a sample of your own logs before wiring SIEM
+credentials.
+
 ## Several adapters at once
 
 `EVENTLEX_SOURCES=splunk,datadog`. When the same scope name exists under two sources
