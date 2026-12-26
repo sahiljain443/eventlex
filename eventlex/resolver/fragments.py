@@ -77,11 +77,25 @@ def postgres_json_compared_values(fragment: str, field: str) -> set[str]:
     return values
 
 
+def es_compared_values(fragment: str, field: str) -> set[str]:
+    """KQL / Lucene query_string: ``field:v``, ``field:"v"``, ``field:(a OR b)``."""
+    values: set[str] = set()
+    esc = re.escape(field)
+    for m in re.finditer(rf'(?<![\w.]){esc}\s*:\s*(\(([^)]*)\)|"([^"]*)"|([^\s()]+))', fragment):
+        if m.group(2) is not None:
+            for tok in re.split(r"\bOR\b", m.group(2), flags=re.IGNORECASE):
+                values.add(tok.strip().strip("\"'"))
+        else:
+            values.add(m.group(3) or m.group(4) or "")
+    return {v for v in values if v and "*" not in v and "?" not in v}
+
+
 def generic_compared_values(fragment: str, field: str) -> set[str]:
     """Union of the built-in dialects — for sources without a registered parser."""
     return (
         splunk_compared_values(fragment, field)
         | datadog_compared_values(fragment, field)
+        | es_compared_values(fragment, field)
         | postgres_json_compared_values(fragment, field)
     )
 
@@ -104,7 +118,10 @@ def sql_compared_literals(sql: str, column: str) -> set[str]:
 BUILTIN_PARSERS = {
     "splunk": splunk_compared_values,
     "datadog": datadog_compared_values,
+    "elasticsearch": es_compared_values,
+    "opensearch": es_compared_values,
     "postgres_json": postgres_json_compared_values,
+    "jsonl": postgres_json_compared_values,
 }
 
 

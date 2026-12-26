@@ -242,6 +242,18 @@ def configure_from_env() -> tuple[str, ...]:
             from eventlex.sources.postgres_json import PostgresJsonAdapter
 
             register_adapter(PostgresJsonAdapter.from_env())
+        elif key == "jsonl":
+            from eventlex.sources.jsonl import JsonlAdapter
+
+            register_adapter(JsonlAdapter.from_env())
+        elif key == "elasticsearch":
+            from eventlex.sources.elasticsearch import ElasticsearchAdapter
+
+            register_adapter(ElasticsearchAdapter.from_env())
+        elif key == "opensearch":
+            from eventlex.sources.elasticsearch import OpenSearchAdapter
+
+            register_adapter(OpenSearchAdapter.from_env())
         else:
             raise KeyError(f"unknown source adapter key {key!r} in EVENTLEX_SOURCES")
     return registered()

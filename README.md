@@ -46,9 +46,10 @@ sources (Splunk · Datadog · yours) ──▶ deterministic profiling ──▶
   that carry the same scope, and release pins with drift notification.
 - **A review docket** — REST API (`none` / API-key / OIDC auth, audited) and a React UI: lanes,
   verdicts, asset admin, identity joins, an overview wheel.
-- **Adapters and providers you can swap** — Splunk, Datadog Logs and a Postgres-JSON adapter ship;
-  Anthropic API, Amazon Bedrock, OpenAI-compatible (OpenAI · Azure · Ollama · vLLM · LiteLLM) and a
-  deterministic Null provider ship. Ten methods add a store.
+- **Adapters and providers you can swap** — Splunk, Datadog Logs, Elasticsearch / OpenSearch,
+  Local JSONL/NDJSON files (evaluate on your own log exports with zero SIEM), and a Postgres-JSON
+  adapter ship; Anthropic API, Amazon Bedrock, OpenAI-compatible (OpenAI · Azure · Ollama · vLLM ·
+  LiteLLM), and a deterministic Null provider ship. Ten methods add a store.
 - **First-party MCP server & security-standard exporters** — `eventlex mcp serve` exposes verified
   telemetry knowledge directly to Claude Code, Cursor, and SOC agents; `eventlex export` generates
   `pySigma` processing pipelines and MITRE ATT&CK Navigator telemetry-readiness layers (both live
