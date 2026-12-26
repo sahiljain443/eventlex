@@ -60,6 +60,26 @@ user chose.
 The API serves the same knowledge for non-Python consumers: `GET /ontology/assets/{id}/bindings`,
 `GET /ontology/classes`, `GET /ontology/graph`. See chapter 10 for the full route table.
 
+## MCP server (Claude Code, Cursor, SOC agents)
+
+`eventlex mcp serve` runs a read-only JSON-RPC 2.0 stdio MCP server exposing six tools:
+`get_ontology_context`, `check_query`, `find_event_class`, `list_assets`, `list_telemetry_gaps`,
+and `select_best_source`.
+
+```bash
+eventlex mcp serve                  # live Postgres ontology (uses DATABASE_URL)
+eventlex mcp serve --from-catalog   # zero-DB mode using the packaged catalog and vendor corpus
+```
+
+## Exporting to pySigma & MITRE ATT&CK Navigator
+
+```bash
+eventlex export sigma-pipeline --asset splunk:idp_okta -o okta_pipeline.yaml
+eventlex export attack-readiness -o attack_readiness.json
+```
+
+Pass `--from-catalog` to either command to export offline from the packaged catalog without Postgres.
+
 ## The sample consumer
 
 `examples/sample_consumer/` is a 200-line request → query generator that walks these four steps

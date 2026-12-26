@@ -9,6 +9,8 @@ validation, publication, drift — is deterministic. You can run the whole loop 
 | Null (default) | `null` | nothing; proposals are empty; knowledge import, validation and re-verification still work |
 | Anthropic API | `anthropic` | the redacted profile, the class catalog, the asset's published bindings |
 | Amazon Bedrock | `bedrock` | same, to your AWS account's Bedrock endpoint |
+| OpenAI / OpenAI-compatible | `openai` / `openai_compat` | same, to `EVENTLEX_LLM_BASE_URL` (OpenAI, Azure OpenAI, vLLM, LiteLLM, Gemini OpenAI endpoint) |
+| Ollama (local) | `ollama` | nothing leaves your machine (`http://localhost:11434/v1` by default, no API key required) |
 
 ```bash
 # Anthropic API
@@ -16,10 +18,20 @@ export EVENTLEX_LLM_PROVIDER=anthropic
 export ANTHROPIC_API_KEY=...
 export EVENTLEX_LLM_MODEL=claude-sonnet-4-6          # default
 
-# Bedrock (model id or inference-profile ARN that accepts the Anthropic Messages body)
+# Amazon Bedrock (model id or inference-profile ARN that accepts the Anthropic Messages body)
 export EVENTLEX_LLM_PROVIDER=bedrock
 export EVENTLEX_LLM_MODEL=arn:aws:bedrock:...:application-inference-profile/...
 export AWS_REGION=us-east-1
+
+# OpenAI (or any OpenAI-compatible gateway: Azure OpenAI, vLLM, LiteLLM, Gemini)
+export EVENTLEX_LLM_PROVIDER=openai
+export OPENAI_API_KEY=...
+export EVENTLEX_LLM_MODEL=gpt-4.1-mini               # default
+# export EVENTLEX_LLM_BASE_URL=https://your-gateway/v1
+
+# Local Ollama (air-gapped / zero cloud calls)
+export EVENTLEX_LLM_PROVIDER=ollama
+export EVENTLEX_LLM_MODEL=qwen2.5:14b
 ```
 
 ## What the model sees

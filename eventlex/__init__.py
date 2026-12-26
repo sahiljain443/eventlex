@@ -19,7 +19,7 @@ from typing import Any
 
 __version__ = "0.1.0.dev0"
 
-_SUBMODULES = ("core", "db", "discovery", "llm", "normalize", "resolver", "sources")
+_SUBMODULES = ("core", "db", "discovery", "exporters", "llm", "mcp", "normalize", "resolver", "sources")
 
 
 def __getattr__(name: str) -> Any:
