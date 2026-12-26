@@ -11,6 +11,7 @@ node_modules/
 ui/dist/
 .env
 .env.*
+!.env.example
 *.log
 .DS_Store
 .coverage

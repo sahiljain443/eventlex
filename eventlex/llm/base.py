@@ -222,7 +222,8 @@ def sink_from_env() -> UsageSink:
 
 
 def provider_from_env() -> LLMProvider:
-    """Build the provider named by ``EVENTLEX_LLM_PROVIDER`` (``anthropic`` | ``bedrock`` | ``null``)."""
+    """Build the provider named by ``EVENTLEX_LLM_PROVIDER``
+    (``anthropic`` | ``bedrock`` | ``openai`` | ``openai_compat`` | ``ollama`` | ``null``)."""
     kind = os.environ.get("EVENTLEX_LLM_PROVIDER", "null").strip().lower()
     model = os.environ.get("EVENTLEX_LLM_MODEL", "").strip()
     sink = sink_from_env()
@@ -234,6 +235,15 @@ def provider_from_env() -> LLMProvider:
         from eventlex.llm.bedrock import BedrockProvider
 
         return BedrockProvider(model, sink=sink)
+    if kind in ("openai", "openai_compat", "ollama"):
+        from eventlex.llm.openai_compat import OpenAICompatibleProvider
+
+        default_model = "llama3.1" if kind == "ollama" else OpenAICompatibleProvider.DEFAULT_MODEL
+        return OpenAICompatibleProvider(
+            model or default_model,
+            provider_name="ollama" if kind == "ollama" else "openai",
+            sink=sink,
+        )
     if kind == "null":
         from eventlex.llm.null import NullProvider
 

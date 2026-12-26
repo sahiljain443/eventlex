@@ -47,7 +47,12 @@ sources (Splunk · Datadog · yours) ──▶ deterministic profiling ──▶
 - **A review docket** — REST API (`none` / API-key / OIDC auth, audited) and a React UI: lanes,
   verdicts, asset admin, identity joins, an overview wheel.
 - **Adapters and providers you can swap** — Splunk, Datadog Logs and a Postgres-JSON adapter ship;
-  Anthropic API, Amazon Bedrock and a deterministic Null provider ship. Ten methods add a store.
+  Anthropic API, Amazon Bedrock, OpenAI-compatible (OpenAI · Azure · Ollama · vLLM · LiteLLM) and a
+  deterministic Null provider ship. Ten methods add a store.
+- **First-party MCP server & security-standard exporters** — `eventlex mcp serve` exposes verified
+  telemetry knowledge directly to Claude Code, Cursor, and SOC agents; `eventlex export` generates
+  `pySigma` processing pipelines and MITRE ATT&CK Navigator telemetry-readiness layers (both live
+  and offline `--from-catalog`).
 - **A no-cloud demo** — synthetic identity-provider and cloud-audit events, the whole loop without a
   model, drift you can trigger yourself.
 
@@ -78,6 +83,34 @@ prompt += resolver.disambiguation_block(ctx)  # verified values and paths, in th
 notes = resolver.advisory_field_check(artifact, ctx)  # soft warnings on what the model wrote
 await resolver.pin_consumer("rule", rule_id, version, ctx, resolver.bindings_used(artifact, ctx))
 drift = await resolver.drift_for_consumer("rule", rule_id)  # later: has the knowledge changed?
+```
+
+## Using it with Claude Code / Cursor (MCP)
+
+Plug eventlex directly into any MCP-compatible AI assistant so it looks up verified field paths,
+event-type values, and caveats instead of guessing:
+
+```json
+{
+  "mcpServers": {
+    "eventlex": {
+      "command": "eventlex",
+      "args": ["mcp", "serve", "--from-catalog"]
+    }
+  }
+}
+```
+
+Drop `--from-catalog` and set `DATABASE_URL` to query your live Postgres ontology.
+
+## Exporting to pySigma & MITRE ATT&CK Navigator
+
+```bash
+# Verified pySigma field-mapping pipeline for an asset (works live or offline with --from-catalog)
+eventlex export sigma-pipeline --asset splunk:idp_okta --from-catalog -o okta_pipeline.yaml
+
+# MITRE ATT&CK Navigator v4.5 telemetry-readiness layer (green=verified, amber=drifted, red=unbound)
+eventlex export attack-readiness --from-catalog -o attack_readiness.json
 ```
 
 ## What it is not
