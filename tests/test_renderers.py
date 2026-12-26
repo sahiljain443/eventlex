@@ -156,3 +156,12 @@ def test_banned_words_do_appear_in_the_export_data_itself(catalog_export):
     # trivially true for the wrong reason (an export with nothing to hide).
     blob = " ".join(a["asset_id"] for a in catalog_export["assets"]).lower()
     assert any(word in blob for word in BANNED_WORDS)
+
+
+def test_render_graph_svg_is_deterministic_and_standalone(catalog_export):
+    first = render_graph.render_svg(catalog_export)
+    second = render_graph.render_svg(catalog_export)
+    assert first == second
+    assert first.startswith('<svg xmlns="http://www.w3.org/2000/svg"')
+    assert first.rstrip().endswith("</svg>")
+    assert "<script" not in first

@@ -519,6 +519,50 @@ footer { margin-top:20px; font-size:12px; }
 """
 
 
+SVG_STYLE = """
+:root { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --axis:#c3c2b7; --ring:rgba(11,11,11,0.10);
+  --critical:#d03b3b; --high:#ec835a; --medium:#fab219; --low:#0ca30c; }
+@media (prefers-color-scheme: dark) { :root { --surface:#1a1a19; --ink:#fff; --ink2:#c3c2b7; --muted:#898781; --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,0.10); } }
+text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.ring { fill:none; stroke:var(--grid); stroke-width:1; }
+.hub { fill:var(--ink); }
+.hublbl { fill:var(--surface); font-size:11.5px; font-weight:600; }
+.catarc { fill:none; stroke:var(--axis); stroke-width:11; stroke-linecap:butt; }
+.catlbl { font-size:11.5px; font-weight:650; fill:var(--ink); paint-order:stroke; stroke:var(--surface); stroke-width:3px; stroke-linejoin:round; }
+.branch { stroke:var(--grid); stroke-width:1; }
+.hub-branch { stroke:var(--axis); }
+.branch.unbound { stroke-dasharray:2 3; }
+.cls { stroke-width:1.6; }
+.cls.unbound { stroke-dasharray:2 2; }
+.clslbl { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; fill:var(--ink); paint-order:stroke; stroke:var(--surface); stroke-width:3px; stroke-linejoin:round; }
+.clslbl.unbound { fill:var(--muted); }
+.spoke { stroke-opacity:0.42; stroke-linecap:round; }
+.spoke.gap { stroke-dasharray:5 4; stroke-opacity:0.8; }
+.ident { fill:none; stroke:var(--axis); stroke-width:1.6; stroke-dasharray:6 4; }
+.ast { stroke:var(--surface); stroke-width:2; }
+.ast.unbound { fill-opacity:0.35; }
+.astlbl { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; font-weight:600; fill:var(--ink); paint-order:stroke; stroke:var(--surface); stroke-width:3px; stroke-linejoin:round; }
+.astlbl .muted { font-weight:400; fill:var(--muted); }
+.astlbl.unbound { fill:var(--ink2); }
+.small { font-size:11.5px; fill:var(--muted); }
+""".strip()
+
+
+def render_svg(doc: dict[str, Any]) -> str:
+    """Render the hub-and-spoke wheel alone as a standalone SVG (suitable for README embeds)."""
+    classes, assets, ev, fb, _ = index_export(doc)
+    colors = realm_colors(doc)
+    svg_body, _ = wheel(doc, classes, assets, ev, fb, colors)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VW} {VH}" '
+        f'width="{VW}" height="{VH}" role="img" aria-label="Ontology hub-and-spoke wheel">\n'
+        f"<style>{SVG_STYLE}</style>\n"
+        f'<rect width="{VW}" height="{VH}" rx="18" fill="var(--surface)" stroke="var(--ring)" stroke-width="2"/>\n'
+        f"{svg_body}\n"
+        "</svg>\n"
+    )
+
+
 def render(doc: dict[str, Any]) -> str:
     classes, assets, ev, fb, gaps = index_export(doc)
     colors = realm_colors(doc)
@@ -571,6 +615,12 @@ def main() -> None:
         help="ontology export JSON (default: build one from the packaged catalog)",
     )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="HTML file to write")
+    parser.add_argument(
+        "--svg-output",
+        type=Path,
+        default=None,
+        help="also write a standalone wheel SVG (e.g. docs/renders/wheel.svg)",
+    )
     args = parser.parse_args()
 
     doc = load_export(args.input)
@@ -578,6 +628,11 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(out)
     print(f"wrote {args.output}: {len(out)} bytes")
+    if args.svg_output is not None:
+        svg = render_svg(doc)
+        args.svg_output.parent.mkdir(parents=True, exist_ok=True)
+        args.svg_output.write_text(svg)
+        print(f"wrote {args.svg_output}: {len(svg)} bytes")
 
 
 if __name__ == "__main__":
